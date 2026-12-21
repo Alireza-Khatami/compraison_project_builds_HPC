@@ -1,0 +1,30 @@
+name: cmp_cxx
+channels: [conda-forge, nodefaults]
+dependencies:
+  - python=3.11
+  - cmake=3.31
+  - make
+  - ninja
+  - pkg-config
+  - git
+  - curl
+  - patch
+  - cgal-cpp=5.6.1
+  - eigen=3.4
+  - gmp
+  - mpfr
+  - libboost-devel
+  - zlib
+  - tbb-devel
+  - glfw
+  - freeglut
+  - libglu
+  - libgl-devel
+  - libegl-devel
+  - xorg-libx11
+  - xorg-libxext
+  - xorg-libxrandr
+  - xorg-libxinerama
+  - xorg-libxcursor
+  - xorg-libxi
+  - xorg-xorgproto

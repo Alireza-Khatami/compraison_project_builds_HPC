@@ -1,0 +1,23 @@
+# Upstream clones are not tracked; only our own files inside them (BUILD_CHANGES.md) and patches/ are.
+/MATFP/*
+!/MATFP/BUILD_CHANGES.md
+/MATTopo/*
+!/MATTopo/BUILD_CHANGES.md
+/MATStruct/*
+!/MATStruct/BUILD_CHANGES.md
+/voxel_ma/*
+!/voxel_ma/BUILD_CHANGES.md
+/Point2Skeleton/*
+!/Point2Skeleton/BUILD_CHANGES.md
+/Coverage_Axis/*
+!/Coverage_Axis/BUILD_CHANGES.md
+/VMAS-code/*
+!/VMAS-code/BUILD_CHANGES.md
+/SkeletonLearning/*
+!/SkeletonLearning/BUILD_CHANGES.md
+/QMDF/*
+!/QMDF/BUILD_CHANGES.md
+/non_github/*
+!/non_github/BUILD_CHANGES.md
+_build/logs/
+*.log

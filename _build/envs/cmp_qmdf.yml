@@ -1,0 +1,13 @@
+name: cmp_qmdf
+channels: [conda-forge, nodefaults]
+dependencies:
+  - python=3.9
+  - pip
+  - cmake=3.31
+  - make
+  - cgal-cpp=5.6.1
+  - eigen=3.4
+  - gmp
+  - mpfr
+  - libboost-devel
+  - pybind11

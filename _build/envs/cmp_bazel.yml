@@ -1,0 +1,6 @@
+name: cmp_bazel
+channels: [conda-forge, nodefaults]
+dependencies:
+  - bazel=6.5
+  - git
+  - python=3.11
