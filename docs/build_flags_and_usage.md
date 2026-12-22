@@ -254,3 +254,48 @@ All 16 files load, are finite, have valid indices and positive radii. Reading th
 - **MATFP "inside" 0.706:** the agent found 32 centres outside, all zero-radius spheres on the surface; the ray-parity test is unreliable for points lying on the surface, so this number is not a real failure. Not re-checked separately.
 - **Q-MAT on the 298-v input:** spheres touch the surface poorly (tangent error 1.3e-2) but the surface is well covered; on the 26,666-v input the reverse (touching well, covered less).
 - Metrics are a sanity proxy, not the Metro / ref_metrics numbers used elsewhere; single run per method.
+
+## Summary: all methods on 01_00040093 (budget 351 V / 738 F)
+| Method | Setting | V / F | Within budget |
+|---|---|---|---|
+| Q-MAT | `--target 351` (298-v input; `result_hires`: 26,666-v input) | 351 / 624 (hires 351 / 428) | yes |
+| VMAS | `--sphere-correction 0 --max-nb-spheres 351`, 3x subdivided input | 351 / 636 | yes |
+| Voxel Cores | 64 voxels, `-tt=0.47` | 341 / 600 | yes |
+| MATFP | `--sub 0`, `--r 2.2 --thinning 0.3` | 330 / 662 | yes |
+| Coverage Axis++ | `dilation=0.005`, `max_iter=351` | 351 / 623 | yes |
+| Point2Skeleton | pretrained, `--skelpoint_num 100` (fixed by the weights) | 100 / 203 | yes |
+| Neural Skeleton | `delta=0.2` | 343 / 1818 | vertices yes, faces over |
+| MATTopo | `nb_spheres=10` (floor) | 398 / 561 | vertices over |
+| MATStruct | `-p 10` | 923 / 1619 | over |
+| Power Crust | `-m 100`, own `simplify -n 400 -r 0.5` | 336 / 4348 | vertices yes, faces far over |
+| Q-MDF | final run still training | native 528k vertices | pending |
+Variants (Q-MAT `--target 351` applied to the method's output, not the method): MATTopo 351 / 460, MATStruct 351 / 464, Power Crust 351 / 915 (faces still over).
+
+## Reconstruction and Metro (2026-12-22)
+Functions called as in `mat_web_viewer/ref_metrics.py`: `original_row` (normalise the MAT to the dataset frame, `remesh_ma_to_surface.py --equal_area_samples 200000 --skip_interior`, resolution 256) then `eval_nqmat_run.surface_stats` (Metro, 5M samples, `/groups/czhang/dal863969/.../metro`) and `tangency`. GT = the `_scaled_sf.obj` surface in the dataset frame (x' = 0.0013137 x + (-0.66939, -0.48471, -0.41968), fitted on the 298 shared vertices, residual 6e-9). Wrapper: `experiments/0093/evaluate/eval_recon_metro.py` (+ `.sbatch`, `collect_recon_table.py`). Outputs: `.../mat_methods_0093_20261221/recon_metro_2/<run>/original_eval.json` and `original_mat/output_surface.obj`. Distances are in the dataset frame; `metro_chamfer_rel` = mean of the two Metro means / GT bbox diagonal (Dr. Zhang's Chamfer). Tangency tolerance 0.002 (dataset frame).
+
+| run | Metro Hausdorff | Metro RMS | Chamfer L1 | Metro chamfer rel | tangent within 0.002 (%) | median abs(r-d) | recon faces |
+|---|---|---|---|---|---|---|---|
+| coverage_axis__result | 1.144e-01 | 3.128e-02 | 5.159e-02 | 1.355e-02 | 0.3 | 2.09e-02 | 610910 |
+| matfp__result | 3.867e-03 | 4.313e-04 | 4.436e-04 | 1.165e-04 | 99.1 | 1.48e-04 | 532868 |
+| matstruct__result | 1.091e-02 | 1.069e-03 | 2.009e-03 | 5.275e-04 | 100.0 | 6.49e-04 | 532176 |
+| matstruct__result_qmat351 | 1.082e-01 | 1.045e-02 | 8.431e-03 | 2.214e-03 | 84.2 | 1.19e-03 | 596582 |
+| mattopo__result | 5.613e-03 | 1.209e-03 | 2.060e-03 | 5.410e-04 | 96.8 | 6.13e-04 | 535248 |
+| mattopo__result_qmat351 | 9.518e-02 | 5.852e-03 | 3.949e-03 | 1.037e-03 | 96.6 | 6.49e-04 | 536952 |
+| point2skeleton__result | 1.802e-01 | 4.311e-02 | 5.283e-02 | 1.387e-02 | 9.7 | 1.03e-02 | 929520 |
+| powercrust__result | no result | | | | | | |
+| powercrust__result_native | no result | | | | | | |
+| powercrust__result_qmat351 | 6.810e-02 | 1.124e-02 | 1.279e-02 | 3.358e-03 | 38.5 | 2.32e-03 | 554032 |
+| qmat__result | 1.147e-01 | 2.999e-02 | 4.852e-02 | 1.274e-02 | 0.0 | 2.03e-02 | 586180 |
+| qmat__result_hires | 4.397e-02 | 2.651e-03 | 1.961e-03 | 5.150e-04 | 99.8 | 3.54e-04 | 539056 |
+| skeletonlearning__result | 1.484e-01 | 3.254e-02 | 4.096e-02 | 1.076e-02 | 78.5 | 5.67e-04 | 540850 |
+| vmas__result | 2.727e-02 | 2.243e-03 | 1.335e-03 | 3.505e-04 | 97.2 | 4.76e-05 | 535952 |
+| voxel_ma__result | no result | | | | | | |
+| voxel_ma__result_alt_n96_t051 | no result | | | | | | |
+| powercrust__result (no subdivision) | 2.555e-01 | 7.100e-02 | 1.041e-01 | 2.733e-02 | 81.0 | 1.49e-03 | 484972 |
+| powercrust__result_native (no subdivision) | 6.118e-02 | 7.190e-03 | 9.851e-03 | 2.587e-03 | 24.9 | 3.13e-03 | 552156 |
+
+- **Power Crust raw results** (`result`, `result_native`) fail in `equal_area_refine` ("faces around edge disagree on its midpoint"): the raw power-shape MAT is non-manifold, and the project's check refuses it (not loosened). The two "(no subdivision)" rows are a variant I wrote (`eval_recon_metro_nosub.py`: same normalisation, same remesh call minus `--equal_area_samples`, same Metro and tangency); they are not comparable to the subdivided rows.
+- **Voxel Cores rows:** reconstruction still running (remesh of the 200k-point voxel MAT is slow; above 25 min), to be filled when done.
+- Q-MDF is not included (no final result yet).
+- Single run per row; Metro sampling is random (last digits differ). Results look at the geometry of the reconstruction only; the visual look was not checked.
