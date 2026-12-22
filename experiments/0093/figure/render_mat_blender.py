@@ -5,6 +5,9 @@ import argparse, json, math, os, sys, time
 import numpy as np
 import bpy, mathutils
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import errcmap
+
 sys.path.insert(0, "/groups/czhang/axk230084/Blender/blender_toolbox")
 import blendertoolbox as bt
 
@@ -25,6 +28,7 @@ ap.add_argument("--rgb", type=float, nargs=3, default=[0.122, 0.765, 0.627])
 ap.add_argument("--edge_rel", type=float, default=0.003, help="wire thickness / original bbox diagonal")
 ap.add_argument("--wire_max_faces", type=int, default=30000, help="no wire above this face count (dense meshes)")
 ap.add_argument("--light", type=float, default=1.0, help="light intensity multiplier")
+ap.add_argument("--err_max", type=float, default=None, help="colour scale max (relative error = distance / bbox diagonal) for runs that have an err file")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 
@@ -109,7 +113,25 @@ for r in runs:
     mesh = bt.readNumpyMesh(V, F, (0, 0, 0), (0, 0, 0), (1, 1, 1))
     rgba = (a.rgb[0], a.rgb[1], a.rgb[2], 1)
     thick = a.edge_rel * diag if (len(F) <= a.wire_max_faces and not surf) else 0.0
-    bt.setMat_edge(mesh, thick, bt.colorObj((0, 0, 0, 1), 0.5, 1.0, 1.0, 0.0, 0.0), rgba, 1.0, base_mesh_roughness=1.0)
+    if r.get("err"):  # error colour map on the reconstruction: per-vertex colour attribute, same lights / roughness as the other panels
+        assert a.err_max, "--err_max is required for runs with an err file"
+        e = np.load(r["err"])
+        assert len(e) == len(V) == len(mesh.data.vertices), ("err length", len(e), len(V), len(mesh.data.vertices))
+        col = errcmap.srgb_to_linear(errcmap.lut(e / a.err_max))
+        ca = mesh.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        ca.data.foreach_set("color", np.concatenate([col, np.ones((len(col), 1))], axis=1).ravel().astype(np.float32))
+        mat = bpy.data.materials.new("errmat")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        an = nt.nodes.new("ShaderNodeAttribute")
+        an.attribute_name = "Col"
+        nt.links.new(an.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 1.0
+        mesh.data.materials.clear()
+        mesh.data.materials.append(mat)
+    else:
+        bt.setMat_edge(mesh, thick, bt.colorObj((0, 0, 0, 1), 0.5, 1.0, 1.0, 0.0, 0.0), rgba, 1.0, base_mesh_roughness=1.0)
     if surf and r.get("kind") != "input":  # the coarse CAD input keeps flat shading (sharp edges)
         mesh.data.polygons.foreach_set("use_smooth", [True] * len(mesh.data.polygons))
         mesh.data.update()

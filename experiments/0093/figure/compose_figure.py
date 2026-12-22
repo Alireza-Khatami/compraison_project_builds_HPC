@@ -2,12 +2,15 @@
 so the shared camera framing is kept.
 grid : compose_figure.py --runs runs.json --img_dir DIR --out PREFIX [--ncols 7]
 pairs: compose_figure.py --pairs pairs.json --img_dir DIR --out PREFIX    (rows = methods, col 1 unsimplified, col 2 simplified)"""
-import argparse, json, os
+import argparse, json, os, sys
 import numpy as np
 from PIL import Image
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import errcmap
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--runs")
@@ -20,6 +23,7 @@ ap.add_argument("--note", help="extra footer line")
 ap.add_argument("--kind", choices=["medial", "surface"], default="medial", help="grid mode: which panels (surface also shows the input shape first)")
 ap.add_argument("--camera_ref", help="camera.json of an earlier figure; panels must share its camera exactly")
 ap.add_argument("--cd", choices=["rel", "l1"], default="rel", help="rel: Metro chamfer / bbox diagonal; l1: Chamfer L1 in dataset-frame units")
+ap.add_argument("--err_max", type=float, default=None, help="error-map figure: add a colour bar 0..err_max (relative error, shown x1e-3)")
 a = ap.parse_args()
 
 
@@ -79,7 +83,8 @@ if any(r.get("flag") == "nosub" for _, _, r, _, _ in cells):
     foot_lines.append("$^\\dagger$ reconstructed without equal-area subdivision (the raw power-shape medial mesh is non-manifold).")
 if a.note:
     foot_lines.append(a.note)
-foot = 0.07 + 0.2 * len(foot_lines)
+bar_h = 0.55 if a.err_max else 0.0
+foot = 0.07 + 0.2 * len(foot_lines) + bar_h
 row_h = panel_h + cap_h
 fig_w, fig_h = left + nc * cell_w, top + nr * row_h + foot
 fig = plt.figure(figsize=(fig_w, fig_h))
@@ -103,7 +108,15 @@ if a.pairs:
     for ri, p in enumerate(rows):
         fig.text(0.16 / fig_w, 1 - (top + ri * row_h + panel_h / 2) / fig_h, p["label"], rotation=90, ha="center", va="center", fontsize=9, fontweight="bold")
 for k, t in enumerate(foot_lines):
-    fig.text(0.005, (foot - 0.06 - 0.2 * k) / fig_h, t, fontsize=6.5, va="top")
+    fig.text(0.005, (foot - bar_h - 0.06 - 0.2 * k) / fig_h, t, fontsize=6.5, va="top")
+if a.err_max:  # colour bar under the grid: same colormap as the renders (errcmap), clipped at err_max
+    bw, bh = 4.2, 0.14
+    bx0, by0 = (fig_w - bw) / 2, foot - 0.06 - bh
+    cax = fig.add_axes([bx0 / fig_w, by0 / fig_h, bw / fig_w, bh / fig_h])
+    cax.imshow(errcmap.lut(np.linspace(0, 1, 512))[None], aspect="auto", extent=[0, a.err_max * 1e3, 0, 1])
+    cax.set_yticks([])
+    cax.tick_params(labelsize=7, length=2)
+    cax.set_xlabel("reconstruction error: distance of the reconstructed surface to the input shape / bbox diagonal  ($\\times10^{-3}$, clipped at %g)" % (a.err_max * 1e3), fontsize=7.5)
 png, pdf = a.out + ".png", a.out + ".pdf"
 fig.savefig(png, dpi=300)
 fig.savefig(pdf, dpi=300)
