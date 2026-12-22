@@ -1,7 +1,7 @@
 import json, glob, os, sys
 R = sys.argv[1]
 rows = []
-for d in sorted(glob.glob(R + "/recon_metro_2/*") + glob.glob(R + "/recon_metro_2_nosub/*")):
+for d in sorted(glob.glob(R + "/recon_metro_2/*") + glob.glob(R + "/recon_metro_3/*") + glob.glob(R + "/recon_metro_2_nosub/*")):
     name = os.path.basename(d) + (" (no subdivision)" if "nosub" in d else "")
     j = os.path.join(d, "original_eval.json")
     if not os.path.exists(j): rows.append((name, None)); continue
