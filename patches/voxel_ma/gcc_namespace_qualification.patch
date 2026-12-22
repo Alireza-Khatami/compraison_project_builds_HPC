@@ -1,0 +1,35 @@
+diff --git a/src/graphapp.cpp b/src/graphapp.cpp
+index b5e40ef..619c0ca 100644
+--- a/src/graphapp.cpp
++++ b/src/graphapp.cpp
+@@ -12,7 +12,7 @@ namespace fs = std::filesystem;
+ 
+ namespace graphapp
+ {
+-bool graphapp::readGraph(const string& _filename, vector<point>& _nodes,
++bool readGraph(const string& _filename, vector<point>& _nodes,
+                          vector<ivec2>& _edges, vector<vector<float>>& _msures)
+ {
+     // verify if format supported or not
+diff --git a/src/importers.cpp b/src/importers.cpp
+index 3916d4e..c1c70a2 100644
+--- a/src/importers.cpp
++++ b/src/importers.cpp
+@@ -138,7 +138,7 @@ ImportErrCode readPts(const char* _node_file, vector<point>& _pts)
+ }
+ 
+ ImportErrCode
+-voxelvoro::readVoroInfo(const char* _basename, VoroInfo& _voro,
++readVoroInfo(const char* _basename, VoroInfo& _voro,
+                         bool _need_euler,
+                         const char* _sites_pos_file /*= nullptr*/,
+                         shared_ptr<Volume3DScalar> _vol /*= nullptr*/)
+@@ -168,7 +168,7 @@ voxelvoro::readVoroInfo(const char* _basename, VoroInfo& _voro,
+ 
+     return ImportErrCode::SUCCESS;
+ }
+-ImportErrCode voxelvoro::profileVoroInfoIO(const char* _basename)
++ImportErrCode profileVoroInfoIO(const char* _basename)
+ {
+     auto v_file = string(_basename) + ".v.node";
+     auto e_file = string(_basename) + ".v.edge";

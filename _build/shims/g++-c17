@@ -1,0 +1,4 @@
+#!/bin/bash
+# pytorch3d v0.7.4 hardcodes -std=c++14, torch 2.2 headers need C++17. Rewrite the flag, no source change.
+args=(); for a in "$@"; do [ "$a" = "-std=c++14" ] && a="-std=c++17"; args+=("$a"); done
+exec /opt/ohpc/pub/compiler/gcc/9.4.0/bin/g++ "${args[@]}"

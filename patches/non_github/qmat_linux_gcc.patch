@@ -1,0 +1,21 @@
+--- a/qmat/SlabMesh.h	2026-12-21 17:44:46.970972246 -0600
++++ b/qmat/SlabMesh.h	2026-12-21 17:44:46.000000000 -0600
+@@ -104,6 +104,7 @@
+ 	void GetAdjacentFaces(unsigned fid, std::set<unsigned> & neighborfaces);
+ 	bool Contractible(unsigned vid_src, unsigned vid_tgt);
+ 	bool Contractible(unsigned vid_src1, unsigned vid_src2, Vector3d &v_tgt);
++	bool Contractible(unsigned vid_src1, unsigned vid_src2, Vector3d &&v_tgt) { return Contractible(vid_src1, vid_src2, v_tgt); } // GCC: MSVC binds temporaries to Vector3d&
+ 	bool MergeVertices(unsigned vid_src1, unsigned vid_src2, unsigned &vid_tgt);
+ 
+ 	unsigned VertexIncidentEdgeCount(unsigned vid);
+--- a/qmat/medialaxissimplification3d.cpp	2026-12-21 17:44:46.974972238 -0600
++++ b/qmat/medialaxissimplification3d.cpp	2026-12-21 17:44:47.000000000 -0600
+@@ -511,7 +511,7 @@
+ 	string filename = m_pThreeDimensionalShape->input_nmm.meshname;
+ 	// filename
+ 	//filename = filename.substr(0, filename.find('.'))+".off";
+-	filename = m_offFileName.toLatin1();
++	filename = m_offFileName.toLatin1().constData();
+ 	std::ifstream streampol(  filename );
+ 	Polyhedron pol;
+ 	streampol >> pol;

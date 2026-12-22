@@ -9,7 +9,7 @@ need pip install -r $S/Coverage_Axis/requirements.txt
 python -c "import torch,trimesh,scipy;print(torch.__version__,torch.cuda.is_available())"
 # QMAT submodule (C++) with the shared cxx env
 conda deactivate; activate cmp_cxx
-export CMAKE_PREFIX_PATH=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/lib:${LD_LIBRARY_PATH:-}
+export CMAKE_PREFIX_PATH=$CONDA_PREFIX LIBRARY_PATH=$CONDA_PREFIX/lib CPATH=$CONDA_PREFIX/include:$CONDA_PREFIX/include/eigen3 LD_LIBRARY_PATH=$CONDA_PREFIX/lib:${LD_LIBRARY_PATH:-}
 cd $S/Coverage_Axis/skel_connection/QMAT && mkdir -p build && cd build
 need cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DCMAKE_C_COMPILER=$CC -DCMAKE_CXX_COMPILER=$CXX ..
 need make -j8

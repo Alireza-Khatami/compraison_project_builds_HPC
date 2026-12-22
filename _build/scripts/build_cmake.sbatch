@@ -9,10 +9,17 @@ use_gcc9; [ "$CUDA" = cuda ] && use_cuda
 activate $E
 echo "cmake: $(cmake --version | head -1)  gcc: $($CC --version | head -1)  CONDA_PREFIX=$CONDA_PREFIX"
 export CMAKE_PREFIX_PATH=$CONDA_PREFIX
+export CPATH=$S/_build/compat_assert:$CONDA_PREFIX/include:$CONDA_PREFIX/include/eigen3
 export LIBRARY_PATH=$CONDA_PREFIX/lib:${LIBRARY_PATH:-}
 export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$LD_LIBRARY_PATH
 cd $S/$P || exit 1
 git rev-parse HEAD; git status --short | head
+[ "${CLEAN:-0}" = 1 ] && rm -rf build
+if [ -n "${LIBMAT_PIN:-}" ]; then
+  # upstream CMake clones libmat "main" (moving target, rewritten 2026-11-02). Serve the pinned tag from a local mirror via git URL rewrite.
+  export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1=url.$S/_build/mirrors/libmat.git.insteadOf GIT_CONFIG_VALUE_1=git@github.com:ningnawang/libmat.git
+  rm -rf extern/libmat extern/.cache/libmat
+fi
 mkdir -p build && cd build
 set -x
 EXTRA=""

@@ -1,0 +1,7 @@
+name: cmp_cgal502
+channels: [conda-forge, nodefaults]
+dependencies:
+  - cgal-cpp=5.0.2
+  - boost-cpp
+  - gmp
+  - mpfr

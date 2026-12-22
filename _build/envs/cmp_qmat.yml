@@ -1,0 +1,9 @@
+name: cmp_qmat
+channels: [conda-forge, nodefaults]
+dependencies:
+  - cmake
+  - make
+  - eigen=3.4
+  - qt-main=5.15
+  - libgl-devel
+  - libglu

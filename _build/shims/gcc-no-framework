@@ -1,0 +1,15 @@
+#!/bin/bash
+# macOS "-framework X" linkopts (voxel_ma 3rdparty/trimesh2 BUILD) -> Linux -lX; also inside @params files
+REAL=/opt/ohpc/pub/compiler/gcc/9.4.0/bin/gcc
+fix() { awk 'skip{skip=0; if($0=="GLUT")print "-lglut"; else if($0=="OpenGL")print "-lGL"; next} $0=="-framework"{skip=1; next} {print}' "$1"; }
+out=()
+for a in "$@"; do
+  case "$a" in
+    @*) f="${a#@}"; t=$(mktemp "${TMPDIR:-/tmp}/gccp.XXXXXX"); fix "$f" > "$t"; out+=("@$t");;
+    -framework) FW=1;;
+    GLUT) if [ -n "$FW" ]; then out+=(-lglut); FW=; else out+=("$a"); fi;;
+    OpenGL) if [ -n "$FW" ]; then out+=(-lGL); FW=; else out+=("$a"); fi;;
+    *) out+=("$a");;
+  esac
+done
+exec $REAL "${out[@]}"

@@ -1,0 +1,19 @@
+# pack-refs with: peeled fully-peeled sorted 
+ad4a7e2392e8d94dfd63e85f3a555b8991925ac7 refs/heads/ci/widen-triggers
+dfaa088db05b00e28353e9e2f5d54c7c15667f46 refs/heads/docs-wip-notice
+d46164193db3fda56819d8a6688067e27163434a refs/heads/main
+ee703e22990dcf392564ad8ed93c427e43681ae3 refs/heads/ninwang/gui
+75c8cb02ff5ce66c78d0ca804af6ef140de72058 refs/heads/ninwang/surface_region
+eac944cf41383419851c633a7d654c90347ff51c refs/heads/ninwang/working
+930bfbf8927cc612ea30aa01e7ecb5e10f87d64a refs/heads/restructure-library
+2c513c56ca317e7789438443e243c79a48014a8b refs/heads/windows
+eac944cf41383419851c633a7d654c90347ff51c refs/pull/1/head
+930bfbf8927cc612ea30aa01e7ecb5e10f87d64a refs/pull/2/head
+dfaa088db05b00e28353e9e2f5d54c7c15667f46 refs/pull/3/head
+ad4a7e2392e8d94dfd63e85f3a555b8991925ac7 refs/pull/4/head
+76d050574945d92f57c7cdc342712d9394b16261 refs/tags/v0.0.1
+^7f3097a37aed9a09e21dc601934dd4f47178c604
+0c38ad465dea31862952d5a816fb3142237b3ba9 refs/tags/v0.1.0
+69e6ef5c14b2b01484f5703b21a3dee3f491884a refs/tags/v1.0.0
+121b817e5bcbb93154b58ad3c36da3b20b23404c refs/tags/v1.1.0
+^9eaecbde1cb1802f34c808b69aded71310454210

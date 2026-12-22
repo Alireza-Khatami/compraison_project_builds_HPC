@@ -1,0 +1,19 @@
+--- a/Mesh.h	2026-12-21 19:02:40.000000000 -0600
++++ b/Mesh.h
+@@ -1,6 +1,7 @@
+ #ifndef _MESH_H
+ #define _MESH_H
+ 
++#include <CGAL/Delaunay_triangulation_cell_base_with_circumcenter_3.h>
+ #include <CGAL/Cartesian.h>
+ #include <CGAL/Polyhedron_3.h>
+ #include <CGAL/Polyhedron_incremental_builder_3.h>
+@@ -74,7 +75,7 @@
+ 
+ typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+ typedef CGAL::Triangulation_vertex_base_with_info_3<VertexInfo, K> Vb;
+-typedef CGAL::Triangulation_cell_base_with_info_3<CellInfo, K> Cb;
++typedef CGAL::Triangulation_cell_base_with_info_3<CellInfo, K, CGAL::Delaunay_triangulation_cell_base_with_circumcenter_3<K> > Cb;
+ typedef CGAL::Triangulation_data_structure_3<Vb, Cb> Tds;
+ //typedef CGAL::Delaunay_triangulation_3<K, Tds> Triangulation;
+ 

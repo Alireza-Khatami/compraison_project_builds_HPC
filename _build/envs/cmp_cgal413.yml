@@ -1,0 +1,7 @@
+name: cmp_cgal413
+channels: [conda-forge, nodefaults]
+dependencies:
+  - cgal-cpp=4.13
+  - boost-cpp
+  - gmp
+  - mpfr
