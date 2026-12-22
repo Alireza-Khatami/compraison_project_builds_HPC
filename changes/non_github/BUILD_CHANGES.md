@@ -14,3 +14,6 @@ Source changes, both behaviour-neutral (patch: `patches/non_github/qmat_linux_gc
 
 Link flag (no source effect): `-DCMAKE_EXE_LINKER_FLAGS="-L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib"`, because the conda Qt/icu libs need a newer libstdc++ than gcc 9.4 ships. Result: `non_github/qmat_build/qmat` (built 2026-12-21, job 4342174).
 Link flag also adds `-Wl,-rpath,$CG/lib` (env `cmp_cgal413`) so `libCGAL.so.13` resolves at run time without LD_LIBRARY_PATH.
+
+## CLI driver (new file, no upstream source touched)
+The official Q-MAT is GUI-only. `_build/extra/qmat/qmat_cli.cpp` is a driver that makes the same calls in the same order as the GUI (load, importMA/computeMA, LoadInputNMM, k, initialize, LoadSlabMesh, CleanIsolatedVertices + Simplify + normals/cones, Export). It links the unmodified Mesh/PrimMesh/SlabMesh/ThreeDimensionalShape/Wm4/NonManifoldMesh sources and no GLWidget (a target appended to `_build/extra/qmat/CMakeLists.txt`). Binary: `non_github/qmat_build/qmat_cli`. GUI-to-flag table and tests: `docs/cli_drivers.md`.

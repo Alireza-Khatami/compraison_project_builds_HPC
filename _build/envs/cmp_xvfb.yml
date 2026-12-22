@@ -1,0 +1,4 @@
+name: cmp_xvfb
+channels: [conda-forge]
+dependencies:
+  - xorg-xvfb-server

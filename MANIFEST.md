@@ -28,3 +28,8 @@
 | Point2Skeleton | _ext imports, test.py ran on GPU | none |
 | SkeletonLearning | py3.11 env imports | none |
 | QMDF | py3.10 env imports, PowerDiagram built | none |
+
+## CLI drivers (GUI-only programs)
+- Official Q-MAT: `non_github/qmat_build/qmat_cli` (source `_build/extra/qmat/qmat_cli.cpp`)
+- VMAS: `VMAS-code/build_cli/vmas_cli`, run via `_build/scripts/xvfb_run.sh` (source `_build/extra/vmas/vmas_cli.cpp`)
+- Flag tables, tests, caveats: `docs/cli_drivers.md`
