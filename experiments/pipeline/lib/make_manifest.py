@@ -42,4 +42,16 @@ for r in rows:
                      chamfer_rel=r["chamfer_rel"], chamfer_l1=r["chamfer_l1"], hausdorff=r["hausdorff"], err=f"{root}/figure/err/{r['id']}__surf.npy"))
 runs.append(dict(id="input__orig", label="Input shape", kind="input", mesh=S["gt_ds"], V=S["n_input_vertices"], E=0, F=S["n_input_faces"], flag="", chamfer_rel=None, chamfer_l1=None, hausdorff=None))
 json.dump(runs, open(f"{root}/figure/runs.json", "w"), indent=1)
+byid = {r["id"]: r for r in runs}
+def prec(r, note, sfx):
+    d = dict(byid[r["id"] + sfx]); d["note"] = note; return d
+pm, pr = [], []
+for v in (r for r in rows if r["variant"]):  # before/after rows: native result vs its labelled Q-MAT variant
+    nat = [r for r in rows if r["method"] == v["method"] and not r["variant"]]
+    if not nat: continue
+    n = nat[0]
+    for lst, sfx in ((pm, ""), (pr, "__surf")):
+        lst.append(dict(label=label[v["method"]], unsimplified=prec(n, "native", sfx), simplified=prec(v, "Q-MAT to %d V" % S["TV"], sfx)))
+json.dump(pm, open(f"{root}/figure/pairs_medial.json", "w"), indent=1); json.dump(pr, open(f"{root}/figure/pairs_recon.json", "w"), indent=1)
+print(len(pm), "before/after pairs")
 print(len(rows), "results;", len(runs), "figure entries;", sum(1 for r in runs if r["kind"] == "surface"), "surface entries")
