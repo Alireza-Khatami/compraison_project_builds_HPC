@@ -8,4 +8,4 @@
 # env: OUT, SRCPANELS (panels of an earlier figure with the same camera)
 set -ex
 R=/groups/czhang/axk230084/NQMAT/experiments/mat_methods_0093_20261221
-/groups/xguo/axk230084/conda/envs/nqmat/bin/python -I /groups/czhang/axk230084/source/experiments/0093/figure/make_pairs.py $R $OUT $SRCPANELS
+/groups/xguo/axk230084/conda/envs/nqmat/bin/python -I /groups/czhang/axk230084/source/experiments/0093/figure/make_pairs.py $R $OUT $SRCPANELS ${SURF:+--surfaces}

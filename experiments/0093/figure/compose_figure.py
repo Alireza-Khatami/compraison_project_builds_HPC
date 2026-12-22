@@ -16,6 +16,7 @@ ap.add_argument("--img_dir", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--ncols", type=int, default=7)
 ap.add_argument("--pad", type=int, default=12)
+ap.add_argument("--note", help="extra footer line")
 ap.add_argument("--kind", choices=["medial", "surface"], default="medial", help="grid mode: which panels (surface also shows the input shape first)")
 ap.add_argument("--camera_ref", help="camera.json of an earlier figure; panels must share its camera exactly")
 ap.add_argument("--cd", choices=["rel", "l1"], default="rel", help="rel: Metro chamfer / bbox diagonal; l1: Chamfer L1 in dataset-frame units")
@@ -73,7 +74,12 @@ panel_h = cell_w * ph / pw
 cap_h = 0.62 if not a.pairs else 0.78
 left = 0.0 if not a.pairs else 0.35
 top = 0.0 if not a.pairs else 0.3
-foot = 0.28 if any(r.get("flag") == "nosub" for _, _, r, _, _ in cells) else 0.05
+foot_lines = []
+if any(r.get("flag") == "nosub" for _, _, r, _, _ in cells):
+    foot_lines.append("$^\\dagger$ reconstructed without equal-area subdivision (the raw power-shape medial mesh is non-manifold).")
+if a.note:
+    foot_lines.append(a.note)
+foot = 0.07 + 0.2 * len(foot_lines)
 row_h = panel_h + cap_h
 fig_w, fig_h = left + nc * cell_w, top + nr * row_h + foot
 fig = plt.figure(figsize=(fig_w, fig_h))
@@ -96,8 +102,8 @@ if a.pairs:
         fig.text((left + (ci + 0.5) * cell_w) / fig_w, 1 - 0.04 / fig_h, h, ha="center", va="top", fontsize=10, fontweight="bold")
     for ri, p in enumerate(rows):
         fig.text(0.16 / fig_w, 1 - (top + ri * row_h + panel_h / 2) / fig_h, p["label"], rotation=90, ha="center", va="center", fontsize=9, fontweight="bold")
-if foot > 0.1:
-    fig.text(0.005, 0.2 / fig_h, "$^\\dagger$ reconstructed without equal-area subdivision (the raw power-shape medial mesh is non-manifold).", fontsize=6.5, va="top")
+for k, t in enumerate(foot_lines):
+    fig.text(0.005, (foot - 0.06 - 0.2 * k) / fig_h, t, fontsize=6.5, va="top")
 png, pdf = a.out + ".png", a.out + ".pdf"
 fig.savefig(png, dpi=300)
 fig.savefig(pdf, dpi=300)

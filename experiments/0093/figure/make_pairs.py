@@ -39,10 +39,19 @@ def rec(rid, note):
                 chamfer_rel=r["metro_chamfer_rel"], chamfer_l1=r["chamfer_l1"], hausdorff=r["hausdorff"])
 
 
+def as_surface(r):  # reconstruction panel of the same run (output_surface.obj next to mat_dsframe.ma, no wireframe)
+    d = dict(r, id=r["id"] + "__surf", kind="surface", orig_id=r["id"], mesh=os.path.join(os.path.dirname(r["ma"]), "output_surface.obj"))
+    if not os.path.isfile(d["mesh"]):
+        raise SystemExit("missing reconstruction for %s: %s" % (r["id"], d["mesh"]))
+    return d
+
+
 os.makedirs(os.path.join(out, "panels"), exist_ok=True)
 pairs, todo = [], []
 for label, u, un, s, sn in ROWS:
     ru, rs = rec(u, un), rec(s, sn)
+    if "--surfaces" in sys.argv:
+        ru, rs = as_surface(ru), as_surface(rs)
     pairs.append(dict(label=label, unsimplified=ru, simplified=rs))
     for r in (ru, rs):
         png = os.path.join(src_panels, r["id"] + ".png")
