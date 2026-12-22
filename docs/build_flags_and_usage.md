@@ -316,3 +316,56 @@ Functions called as in `mat_web_viewer/ref_metrics.py`: `original_row` (normalis
 - **Q-MAT variant caveat:** 351 / 1011 / 665 has one more vertex-edge-face set than the checkpoint-100k variant (351 / 1010 / 663), as expected from a different input mesh.
 
 - Single run per row; Metro sampling is random (last digits differ). Results look at the geometry of the reconstruction only; the visual look was not checked.
+
+
+---
+
+# Figures for 01_00040093 (2026-12-22)
+
+## Where the scripts are
+HPC: `/groups/czhang/axk230084/source/experiments/0093/figure/` (HPC repo). Copy on the laptop: `md_files/mat_methods_0093_2026-12-22/figure/`. The existing Blender renderers (`Blender/blender_toolbox`) are untouched; `render_mat_blender.py` only imports the `blendertoolbox` helpers.
+
+**Rendering (Blender)**
+- `render_mat_blender.py`: Blender script. Builds the medial and reconstruction panels (`--proj ortho|persp`, `--fov`) with ONE fixed camera taken from the original shape (`original_ds.obj`, not re-centred per mesh), one PNG per run. Medial meshes: faces plus black wireframe (no wire above 30,000 faces, i.e. Q-MDF); reconstructions (`output_surface.obj`): smooth shaded, no wireframe; the coarse input shape is flat shaded.
+- `render_figure.sbatch`: Slurm array job for it, one task per panel (gpu-preempt, Blackwell nodes excluded). The first task on a new GPU type spends about 6-9 min compiling Cycles kernels.
+
+**Setup, the numbers behind the captions**
+- `make_runs.py`: reads `mat_dsframe.ma` (header V/E/F) and `original_eval.json` of the 14 runs, writes `runs.json` (V, F, Metro chamfer). `--surfaces` adds the reconstruction panels and the input shape, `--variants` the four Q-MAT 351 variants.
+- `make_pairs.py`: same for the unsimplified-vs-simplified rows (`pairs.json`), and lists the panels still to render.
+- `prep_figure.sbatch`, `prep_pairs.sbatch`: their Slurm wrappers.
+
+**Putting it together, annotations**
+- `compose_figure.py`: builds the final figure (PNG + PDF). All annotations are in this file: method names under each panel, the "V ... F ..." line, the "Chamfer ... x10^-3" line and the dagger mark, the dagger footnote, the "Unsimplified" / "Simplified" headers and the row labels. All panels are cropped with one common box, so the shared framing is kept. `--cd rel|l1` switches the Chamfer between relative Metro chamfer and Chamfer L1; `--camera_ref` refuses panels whose camera differs from an earlier figure (relative 1e-9, ignores last-digit float jitter).
+- `compose_figure.sbatch`: Slurm wrapper (cpu, about 10 s).
+- To change a caption or label edit `compose_figure.py`; method names are in `make_runs.py` / `make_pairs.py`.
+
+**Start a chain** (from `/groups/czhang/axk230084/source/_build`; each call writes a new folder under `.../mat_methods_0093_20261221/`, old figures are kept):
+- `PROJ=persp FOV=14 LIGHT=0.4 bash ../experiments/0093/figure/submit_figure.sh <name>`: prep, render array (14 medial + 14 reconstruction + input), two compose jobs (medial grid, reconstruction grid). `VARIANTS=1` adds the four Q-MAT variants. Default is the orthographic camera.
+- `bash ../experiments/0093/figure/submit_pairs.sh <name>`: unsimplified vs simplified rows.
+
+## What was made (cluster folders under `.../mat_methods_0093_20261221/`, downloaded to `D:/projects/Neural_QMAT/mat_methods_0093_20261222/figure/`)
+- `figure_v1/mat_methods_0093_v2.png|pdf`: 14 medial meshes, orthographic camera (v1 had clipped bottom captions, kept).
+- `figure_persp1/mat_medial_0093.png|pdf`, `mat_recon_0093_v2.png|pdf`: medial meshes and reconstructions (no wireframe, input shape first), low-perspective camera (fov 14 degrees, same viewing angle). `mat_recon_0093.png` is the first version with the input shape smooth shaded.
+- `figure_pairs2/mat_pairs_0093.png|pdf`: unsimplified (left column) vs simplified (right column).
+- Chamfer in all captions = Metro chamfer relative to the original bounding-box diagonal, x10^-3. The two Power Crust raw results carry a dagger: reconstructed without equal-area subdivision (non-manifold mesh).
+
+## Why Voxel Cores and the simplified Power Crust are small
+This is how they reach the vertex budget, not a frame error (the centres are inside the shape and the evaluator agrees).
+- **Voxel Cores** has no vertex-count setting; the pruning threshold `tt` keeps only the central part. 64 voxels: tt 0.54 gives 1 vertex, 0.51 gives 101, 0.49 gives 209, 0.47 gives 341, 0.46 gives 497, growing outward. At 341 vertices the bounding box is 327-670 on a 1-999 shape and the radii are 335-382, about the largest inscribed sphere.
+- **Power Crust `simplify`** drops small spheres first: native (1,990 V) spans 53-946; 742 V spans 190-801; 532 V spans 225-775; 336 V spans 272-736 (radii 264-371). Power Crust native is full size. The Power Crust + Q-MAT 351 variant keeps the full extent.
+- Other methods merge vertices and keep the extent. The reconstructions show the effect: Voxel Cores and simplified Power Crust come out as rounded blobs.
+
+## Unsimplified vs simplified (Chamfer x10^-3, V / F)
+| Row | Unsimplified | Simplified |
+|---|---|---|
+| Q-MAT, 298-v input | initial medial mesh 815 / 1,502: 15.45 | `--target 351`, 351 / 624: 12.74 |
+| Q-MAT, 26,666-v input | initial 81,196 / 161,424: 0.43 | `--target 351`, 351 / 428: 0.52 |
+| Power Crust | native 1,990 / 23,570: 2.59 (dagger) | + Q-MAT `--target 351`, 351 / 915: 3.36 |
+| MATTopo | native 398 / 561: 0.54 | + Q-MAT, 351 / 460: 1.04 |
+| MATStruct | native 923 / 1,619: 0.53 | + Q-MAT, 351 / 464: 2.21 |
+| Q-MDF | native 598,708 / 1,197,412: 0.46 | + Q-MAT, 351 / 665: 1.89 |
+
+- No unsimplified output was saved for VMAS, MATFP, Voxel Cores, Point2Skeleton and Neural Skeleton (only parameter sweeps for MATFP and Neural Skeleton), so they have no pair row.
+- Coverage Axis++'s 815-vertex input is the Q-MAT initial medial mesh in a unit-box frame, so it is covered by the Q-MAT row and not rendered separately.
+- The Q-MAT initial meshes were reconstructed with `eval_recon_metro.sbatch` into `recon_metro_4`. That script replaces only the first `/` of the result path, so the folders are nested (`recon_metro_4/qmat__sf/mesh`); `make_pairs.py` knows this.
+- Simplifying to 351 costs accuracy for every row except Q-MAT on the 298-v input, whose initial mesh is noisy.
