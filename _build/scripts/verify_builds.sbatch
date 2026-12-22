@@ -23,6 +23,6 @@ chk qmat_official cmp_qmat $S/non_github/qmat_build/qmat
 ls -la $S/voxel_ma/bazel-bin/main_voroUtility 2>&1 | head -2
 py() { activate $1 >/dev/null; shift; echo "--- python $*"; (cd $S && python -I -c "$@" 2>&1 | tail -n 6); }
 activate cmp_point2skeleton >/dev/null; echo "--- Point2Skeleton"; (cd $S/Point2Skeleton/src/pointnet2 && python -c "import torch;print('torch',torch.__version__,'cuda',torch.cuda.is_available());import _ext;print('_ext import OK')" 2>&1 | tail -n 5)
-activate cmp_skeletonlearning >/dev/null; echo "--- SkeletonLearning"; python -c "import torch,gudhi,scipy,tabulate;from PyGEL3D import gel;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'imports OK')" 2>&1 | tail -n 4
+activate cmp_skeletonlearning >/dev/null; echo "--- SkeletonLearning"; python -c "import torch,gudhi,scipy,tabulate,bpy;from pygel3d import hmesh;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'imports OK')" 2>&1 | tail -n 4
 activate cmp_coverage_axis >/dev/null; echo "--- Coverage_Axis"; python -c "import torch,trimesh,scipy;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'imports OK')" 2>&1 | tail -n 4
 activate cmp_qmdf >/dev/null; echo "--- QMDF"; python -c "import torch,jax,flax,open3d,pytorch3d;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'imports OK')" 2>&1 | tail -n 4

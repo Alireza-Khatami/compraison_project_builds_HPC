@@ -1,3 +1,3 @@
-# Build changes: SkeletonLearning
+# Build changes: SkeletonLearning (upstream e572c36)
 
-Source changes needed to build this project (none so far). Build is done with the env + flags in _build/.
+**Source changes: none.** Env `cmp_skeletonlearning` with Python 3.11 (the pinned `bpy` has no wheel for older Pythons); pip install of the project requirements (`_build/scripts/pip_skeletonlearning.sbatch`). BlenderToolbox submodule initialised via https.

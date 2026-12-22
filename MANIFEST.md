@@ -13,3 +13,18 @@
 | QMDF | https://github.com/JIAYI-Scarlett/QMDF | 34fa660a231e95e0d6ec773e3627294f78cedfcd |
 | non_github/powercrust | https://www.cs.ucdavis.edu/~amenta/powercrust.tar.gz | (tarball) |
 | non_github/qmat | https://binwangthss.github.io/qmat/qmat_x64_sourcecode.rar | (rar) |
+
+## Build status (2026-12-21, verified by _build/logs/verify_4342311.log on gpu-preempt)
+| Project | Result | Source changes |
+|---|---|---|
+| Power Crust | powercrust, simplify, orient | none (compat headers in _build/compat) |
+| VMAS-code | build/stage/bin/vmas | none |
+| MATFP | build/MATFP, MATFP_PRE (needs gcc 9.4 lib64 for ASan at run time) | none |
+| MATTopo | build/bin/MATTOPO | none (assert shim) |
+| MATStruct | build/bin/VolumeVoronoiGPU | none (libmat pinned to v1.1.0 via mirror) |
+| voxel_ma | bazel-bin/main_voroUtility | 2 files, patches/voxel_ma |
+| Official Q-MAT | non_github/qmat_build/qmat | 3 files, patches/non_github |
+| Coverage_Axis | QMAT submodule built, py env imports | none |
+| Point2Skeleton | _ext imports, test.py ran on GPU | none |
+| SkeletonLearning | py3.11 env imports | none |
+| QMDF | py3.10 env imports, PowerDiagram built | none |
