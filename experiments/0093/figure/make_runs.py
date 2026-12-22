@@ -18,6 +18,7 @@ RUNS = [
     ("point2skeleton__result", "Point2Skeleton", "recon_metro_2", ""),
     ("skeletonlearning__result", "Neural Skeleton", "recon_metro_2", ""),
     ("qmdf__result", "Q-MDF", "recon_metro_3", ""),
+    ("ours__nqmat", "Ours", "recon_ours", ""),  # staged by stage_ours.py (coarse medial mesh + the neural reconstruction)
 ]
 VARIANTS = [
     ("powercrust__result_qmat351", "Power Crust + Q-MAT", "recon_metro_2", ""),
