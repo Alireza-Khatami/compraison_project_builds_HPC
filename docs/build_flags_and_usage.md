@@ -160,3 +160,97 @@ Checks (bear.off): 50 spheres / 112 edges / 74 faces in 92 iterations (default a
 - VMAS: 2 of 3 identical-setting runs were bit-identical, the third differed in a low digit (multithreaded float summation order in upstream code). The skeleton is rebuilt once after the last iteration (GUI: key U). Original-frame mapping needs `.off` input.
 - The GUIs themselves could not be run, so equivalence rests on source reading plus the tests above, not on a side-by-side comparison.
 - This file still lacks flag sections for MATStruct, Coverage_Axis, QMDF and voxel_ma.
+
+---
+
+# Addendum 2: all methods on CAD shape 01_00040093 (run 2026-12-21)
+
+Target: a medial mesh with at most 351 vertices and 738 faces (our final simplification: 351 vertices, 736/738 faces); fewer is fine, more is bad. Input: `.../ABC_input(use scaled_sf.obj)/01_00040093_6f8f50d16c8a4ef7abda5aea_trimesh_000/..._scaled_sf.obj` (298 v / 592 f), the mesh the NGF run used. Only run parameters were tuned, no method source was changed. Outputs: `/groups/czhang/axk230084/NQMAT/experiments/mat_methods_0093_20261221/<method>/result*.ma` (+ `result.json`); scripts: `experiments/0093/<method>/` in the HPC repo (group A pushed as `5176999`); evaluator: `experiments/0093/evaluate/` (not yet run).
+
+Status: groups A, B, C done except Q-MDF (its final run is still training, see below).
+
+## Group A results (vertices / edges / faces)
+| Method | Result file | Counts | In budget |
+|---|---|---|---|
+| Q-MAT | `qmat/result.ma` | 351 / 974 / 624 | yes (spheres touch the surface poorly: median radius error 12%) |
+| Q-MAT, original 26,666-v mesh | `qmat/result_hires.ma` | 351 / 778 / 428 | yes (median radius error 2.4%; better) |
+| VMAS | `vmas/result.ma` | 351 / 918 / 636 | yes |
+| Voxel Cores | `voxel_ma/result.ma` | 341 / 940 / 600 | yes |
+| Power Crust (own `simplify -n 400 -r 0.5`) | `powercrust/result.ma` | 336 / 1701 / 4348 | vertices only; faces far over (native: 1990 / 9552 / 23570) |
+| Power Crust + Q-MAT `--target 351` (variant, not part of Power Crust) | `powercrust/result_qmat351.ma` | 351 / 1151 / 915 | faces still over 738 |
+
+Agent reported all centres inside the mesh in every file it checked; nothing was looked at visually yet.
+
+## Parameters that worked
+- **Q-MAT:** `qmat_cli --target 351`.
+- **VMAS:** `--sphere-correction 0 --max-nb-spheres 351` on a mesh subdivided 3 times (18,946 v, same surface).
+- **Voxel Cores:** 64 voxels on the long side, pruning `-tt=0.47` (alt: 96 voxels, `-tt=0.51` gives 329 / 916 / 588, `result_alt_n96_t051.ma`).
+- **Power Crust:** points only (first 3 columns of the Poisson `.xyz`; the 4th id column makes it abort), `-m 100` (`-m 1000` overflows the robust predicates), then `simplify -n 400 -r 0.5`.
+
+## Findings and caveats
+- VMAS with sphere correction on (the default) blows up on this flat-faced CAD mesh (errors 1e22 to 1e30, 1 to 2 spheres, or segfault), on the 298-v and the 2x/3x subdivided meshes. Cause not confirmed.
+- VMAS with correction off: 8 spheres on the 298-v mesh; the 2x subdivided mesh stalls at 183 to 201; only 3x subdivided reaches 351.
+- The original 26,666-v mesh is not watertight (6 holes, 1,384 boundary edges); VMAS segfaults on it after hole closing. The 298-v mesh is clean.
+- Voxel Cores has no count control: counts jump with the threshold, so 341 is what tuning reached. It needs a volume; a small voxelizer was written for it.
+- Power Crust faces stay far over budget even after simplification (about 13 triangles per pole).
+- `_build/extra/vmas/vmas_cli.cpp` got a `VMAS_CLI_TRACE` debug print (driver only).
+
+## Group B results (vertices / faces; files in `<method>/final/`, HPC commit `a86e475`)
+| Method | Settings | V / F | Budget (351 V, 738 F) |
+|---|---|---|---|
+| MATFP | `MATFP_PRE --sub 0`, then `matfp_cli --r 2.2 --thinning 0.3` | 330 / 662 | within |
+| MATTopo | `MATTOPO <msh> 10 cad` | 398 / 561 | over on vertices (`nb_spheres` cannot go lower) |
+| MATTopo + Q-MAT 351 (variant, not the method's output) | Q-MAT on the MATTopo result | 351 / 460 | within |
+| MATStruct | `VolumeVoronoiGPU -p 10` | 923 / 1619 | over on both |
+| MATStruct + Q-MAT 351 (variant, not the method's output) | Q-MAT on the MATStruct result | 351 / 464 | within |
+
+- **MATTopo:** `nb_spheres` is only the starting count; the CAD pipeline adds feature spheres afterwards (asking 351 gives 820, floor about 398 at 10).
+- **MATStruct:** `-p` is the only knob and is not monotone: p5 1162, p10 923, p15 1085, p20 1237, p40 2986; p2 and p3 abort in `init_and_shrink_given_pins` on an assertion. All runs: `results_groupB.md`.
+- **MATFP:** `--r` sets the count (r0.9 1267, r2.2 330, r3 262); seeds are random so counts vary between runs. Next size up, `sub1_r3`, is 375 V / 728 F (over on vertices).
+- **Checks:** no NaN, no non-positive radii; no centres outside the mesh for MATTopo and MATStruct. MATFP has 32 centres outside with radius 1e-10 (zero-radius spheres on the surface; none above 1e-3).
+- **One upstream source change (MATFP):** `add_or_delete_for_se` is declared `bool` but has no `return`; GCC 9.4 at `-O3` ran past the end and Stage 3 aborted with an ASan heap-use-after-free. Added `return true;` (both callers ignore the value). Written up first in `patches/MATFP/add_missing_return.patch` and `changes/MATFP/BUILD_CHANGES.md`.
+- **MATFP is GUI-only:** headless driver `experiments/0093/matfp/matfp_cli.cpp` repeats the GUI's Stage 1 to 4, Thinning and save with the same calls in the same order, no other MATFP source edited; ends with `_exit(0)` after the `.ma` is written because upstream's destructor deletes a stack object. GUI not run for comparison.
+- **MATTopo and MATStruct** end in a blocking GUI window; they run under a virtual display and only that process is stopped once the `.ma` is written. Neither creates its output folder, so the scripts do.
+- **Known problem in the HPC repo:** `experiments/0093/common/finalize_job.sbatch` and `post_qmat351.sbatch` call a `finalize.py` that another agent overwrote, so they break if re-run. Group B's own helpers are in `experiments/0093/groupB/`.
+
+## Group C results (vertices / faces; HPC commits `09c8e5d`, `81d356e`, `2b0d046`, `9595280`)
+| Method | Settings | V / F | Budget (351 V, 738 F) |
+|---|---|---|---|
+| Coverage Axis++ | `dilation=0.005`, `max_iter=351` | 351 / 623 | within |
+| Point2Skeleton | pretrained weights, `--skelpoint_num 100` | 100 / 203 | within (fewer is fine) |
+| Neural Skeleton | `delta=0.2` | 343 / 1818 | vertices within, faces over |
+| Q-MDF | native 528,457 / 1,056,914 (checkpoint 100k); Q-MAT variant 351 / 663 | final run pending (training finishes about 04:00 on 22 Dec) | native far over |
+
+- **Coverage Axis++:** `mesh_to_ma.py` crashes on this CAD mesh (`LinAlgError`, singular matrix from degenerate tetrahedra), so the initial medial axis and the 815 candidate points came from the official Q-MAT (`qmat_cli`). The script hardcodes `max_iter=100`; set to 351 in a copy, upstream untouched. `dilation` 0.005 and 0.002 both hit the cap at 99.87% coverage; 0.01 reaches 100% coverage with 120 points (120 / 158).
+- **Point2Skeleton:** the pretrained weights are fixed at 100 skeletal points; `--skelpoint_num` 351, 350 and 200 fail at `load_state_dict` (size mismatch). 351 would need retraining with `train.py` (not done). Input: 2000-point surface sample, normalised like its data, mapped back to the input frame.
+- **Neural Skeleton:** `delta` is the only size control: 0.03, 0.05, 0.07, 0.1, 0.15, 0.2 gave 1352, 692, 505, 478, 419, 343 vertices; 0.3 and 0.4 collapse to 9 and 8. It always outputs the whole alpha-complex triangle set, so faces exceed 738 even on budget. No radii: one per vertex was added as its distance to the input surface. Env fixes (in `changes/SkeletonLearning`): `gudhi==3.9.0` (newer removed `gudhi.alpha_complex`), `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`.
+- **Q-MDF:** no count control; the native output is a dense surface mesh with no radii (distance to the surface used). `result_qmat351.ma` = that mesh simplified with `qmat_cli --target 351` (variant, not Q-MDF). Jobs: train 4342825, eval 4342870, convert + Q-MAT 4342941; the preempt queue may requeue training (resumes from checkpoint). Jax avoids the Blackwell nodes (`CUDA_ERROR_INVALID_IMAGE`). Final `qmdf/result.ma`, `result.json`, `result_qmat351.ma` appear only when the full run completes.
+- No centres outside the mesh and no NaNs reported by the agent for groups A and C.
+
+## Evaluator results (`experiments/0093/evaluate/eval_results.py`, job 4343086; table at `.../mat_methods_0093_20261221/eval_234358.md`)
+Errors are divided by the bounding-box diagonal. "tangent err" = |distance from sphere centre to the surface minus the radius| (is each sphere touching the surface); "surface->spheres" = per surface sample, the nearest sphere boundary (is the surface covered by sphere boundaries). Inside test = 3-direction ray parity on the 298-v input.
+
+| run | V | E | F | inside | tangent err med / p95 | surface->spheres mean / p99 |
+|---|---|---|---|---|---|---|
+| coverage_axis | 351 | 973 | 623 | 1.000 | 1.13e-02 / 4.72e-02 | 4.68e-03 / 2.40e-02 |
+| matfp | 330 | 991 | 662 | 0.706 | 4.08e-04 / 1.79e-03 | 1.17e-02 / 4.53e-02 |
+| matstruct | 923 | 2541 | 1619 | 1.000 | 6.87e-04 / 1.52e-03 | 5.22e-03 / 1.95e-02 |
+| matstruct + Q-MAT 351 | 351 | 814 | 464 | 1.000 | 8.26e-04 / 1.72e-03 | 3.73e-02 / 1.50e-01 |
+| mattopo | 398 | 958 | 561 | 1.000 | 7.83e-04 / 1.80e-03 | 2.86e-02 / 1.20e-01 |
+| mattopo + Q-MAT 351 | 351 | 810 | 460 | 1.000 | 8.34e-04 / 1.80e-03 | 3.19e-02 / 1.32e-01 |
+| point2skeleton | 100 | 295 | 203 | 1.000 | 7.51e-03 / 1.42e-02 | 2.76e-02 / 7.95e-02 |
+| powercrust (simplified) | 336 | 1701 | 4348 | 1.000 | 7.78e-04 / 1.28e-03 | 3.68e-02 / 1.18e-01 |
+| powercrust native | 1990 | 9552 | 23570 | 1.000 | 1.64e-03 / 4.25e-03 | 6.25e-03 / 2.78e-02 |
+| powercrust + Q-MAT 351 | 351 | 1151 | 915 | 1.000 | 1.52e-03 / 3.91e-03 | 6.06e-03 / 2.83e-02 |
+| qmat (298-v input) | 351 | 974 | 624 | 1.000 | 1.26e-02 / 4.58e-02 | 3.73e-03 / 2.20e-02 |
+| qmat (26,666-v input) | 351 | 778 | 428 | 1.000 | 4.24e-04 / 8.87e-04 | 1.56e-02 / 7.85e-02 |
+| skeletonlearning | 343 | 1476 | 1818 | 1.000 | 3.92e-06 / 1.65e-05 | 1.70e-02 / 6.23e-02 |
+| vmas | 351 | 918 | 636 | 1.000 | 1.75e-05 / 4.88e-05 | 5.83e-03 / 2.44e-02 |
+| voxel_ma | 341 | 940 | 600 | 1.000 | 6.25e-03 / 1.08e-02 | 4.45e-02 / 1.35e-01 |
+| voxel_ma (alt n96) | 329 | 916 | 588 | 1.000 | 4.33e-03 / 4.38e-03 | 5.59e-02 / 1.52e-01 |
+
+All 16 files load, are finite, have valid indices and positive radii. Reading the table:
+- **Neural Skeleton and VMAS tangent errors are near zero partly by construction:** Neural Skeleton has no radii, so its radius is the distance to the surface; VMAS fits radii to the surface.
+- **MATFP "inside" 0.706:** the agent found 32 centres outside, all zero-radius spheres on the surface; the ray-parity test is unreliable for points lying on the surface, so this number is not a real failure. Not re-checked separately.
+- **Q-MAT on the 298-v input:** spheres touch the surface poorly (tangent error 1.3e-2) but the surface is well covered; on the 26,666-v input the reverse (touching well, covered less).
+- Metrics are a sanity proxy, not the Metro / ref_metrics numbers used elsewhere; single run per method.

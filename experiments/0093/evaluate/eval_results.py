@@ -20,9 +20,26 @@ def read_ma(p):
     F = np.array([[int(x) for x in l[1:4]] for l in L[1 + nv + ne:]], dtype=int).reshape(nf, 3)
     return V, E, F
 
+def inside(P, mesh):
+    T = mesh.triangles
+    v0, e1, e2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    votes = np.zeros(len(P), int)
+    for d in ([0.5773, 0.5774, 0.5775], [-0.3, 0.8, 0.5], [0.7, -0.2, -0.6]):
+        d = np.array(d) / np.linalg.norm(d)
+        h = np.cross(d, e2); a = (e1 * h).sum(1)
+        ok = np.abs(a) > 1e-14
+        cnt = np.zeros(len(P), int)
+        for i, p in enumerate(P):
+            s_ = p - v0; u = (s_ * h).sum(1) / np.where(ok, a, 1)
+            q = np.cross(s_, e1); v = (d * q).sum(1) / np.where(ok, a, 1)
+            t = (e2 * q).sum(1) / np.where(ok, a, 1)
+            cnt[i] = (ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-12)).sum()
+        votes += cnt % 2
+    return votes >= 2
+
 rows = []
-for p in sorted(glob.glob(os.path.join(root, '*', 'result*.ma'))):
-    m = os.path.basename(os.path.dirname(p)) + ':' + os.path.basename(p)[:-3]
+for p in sorted(glob.glob(os.path.join(root, '*', 'result*.ma')) + glob.glob(os.path.join(root, '*', 'final', 'result*.ma'))):
+    m = os.path.basename(os.path.dirname(p) if not p.split(os.sep)[-2]=='final' else os.path.dirname(os.path.dirname(p))) + ':' + os.path.basename(p)[:-3]
     r = {'run': m, 'file': p}
     try:
         V, E, F = read_ma(p)
@@ -32,7 +49,7 @@ for p in sorted(glob.glob(os.path.join(root, '*', 'result*.ma'))):
         r['index_ok'] = bool((E.min(initial=0) >= 0) and (E.max(initial=-1) < len(V)) and (F.min(initial=0) >= 0) and (F.max(initial=-1) < len(V)))
         r['radius_min'] = float(rad.min()); r['radius_max'] = float(rad.max())
         r['radius_nonpositive'] = int((rad <= 0).sum())
-        r['inside_frac'] = float(mesh.contains(c).mean())
+        r['inside_frac'] = float(inside(c, mesh).mean())
         d, _ = tree.query(c)                       # centre -> surface
         te = np.abs(d - rad) / diag
         r['tangent_err_median'] = float(np.median(te)); r['tangent_err_p95'] = float(np.percentile(te, 95)); r['tangent_err_max'] = float(te.max())
