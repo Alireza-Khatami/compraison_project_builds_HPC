@@ -25,6 +25,6 @@ with open(f"{root}/original_ds.obj", "w") as f:
 lo, hi = V.min(0), V.max(0)
 info = dict(name=n, dir=d, **need, TV=tv, TF=tf, n_input_vertices=len(V), n_input_faces=nf, bbox_lo=lo.tolist(), bbox_hi=hi.tolist(), diag=float(np.linalg.norm(hi - lo)),
             frame=dict(SC=SC, TR=TR, centroid=c.tolist(), scale=s), gt_ds=f"{root}/original_ds.obj", root=root,
-            budget_rule="a candidate is within budget when V <= TV and F <= TF; among those the largest V is chosen, otherwise the smallest violation")
+            budget_rule="a result meets the target when V >= TV (more vertices is fine, fewer is not); among those the smallest V is chosen, otherwise the largest V (meets_target=false)")
 json.dump(info, open(f"{root}/shape.json", "w"), indent=1)
 print(json.dumps({k: info[k] for k in ("name", "TV", "TF", "n_input_vertices", "n_input_faces", "frame")}, indent=1))

@@ -24,15 +24,15 @@ for d in sorted(glob.glob(f"{root}/eval/*/")):
 rows.sort(key=lambda r: (order[r["method"]], r["variant"]))
 os.makedirs(f"{root}/figure", exist_ok=True)
 with open(f"{root}/summary.csv", "w", newline="") as f:
-    w = csv.writer(f); w.writerow(["result", "V", "E", "F", "within_budget", "nosub_recon", "renorm_scale", "raw_hausdorff", "raw_chamfer_l1", "raw_metro_chamfer_rel", "raw_tangency_pct", "renorm_hausdorff", "renorm_chamfer_l1", "renorm_metro_chamfer_rel", "renorm_tangency_pct", "renorm_normal_rms_deg"])
+    w = csv.writer(f); w.writerow(["result", "V", "E", "F", "meets_target", "nosub_recon", "renorm_scale", "raw_hausdorff", "raw_chamfer_l1", "raw_metro_chamfer_rel", "raw_tangency_pct", "renorm_hausdorff", "renorm_chamfer_l1", "renorm_metro_chamfer_rel", "renorm_tangency_pct", "renorm_normal_rms_deg"])
     for r in rows:
-        ok = r["V"] <= S["TV"] and r["F"] <= S["TF"]
+        ok = r["V"] >= S["TV"]
         w.writerow([r["label"], r["V"], r["E"], r["F"], int(ok), int(r["nosub"]), "%.6f" % r["renorm_scale"], r["raw"]["hausdorff"], r["raw"]["chamfer_l1"], r["raw"]["chamfer_rel"], r["raw"]["tangency"], r["hausdorff"], r["chamfer_l1"], r["chamfer_rel"], r["tangency"], r["normal_rms"]])
 with open(f"{root}/summary.md", "w") as f:
-    f.write(f"# {S['name']}: target {S['TV']} V / {S['TF']} F (budget: V <= TV and F <= TF)\n\nUnits: dataset frame (Hausdorff, Chamfer L1); Metro rel. Chamfer = mean of the two Metro means / input bbox diagonal. `renorm` = the whole MAT uniformly scaled + shifted to the input bbox (diagnostic, not the method). Rows marked with * were reconstructed without equal-area subdivision.\n\n")
-    f.write("| result | V | E | F | in budget | raw Metro Chamfer rel (1e-3) | raw Hausdorff | renorm scale | renorm Metro Chamfer rel (1e-3) | renorm Hausdorff | renorm tangency % |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
+    f.write(f"# {S['name']}: target {S['TV']} V / {S['TF']} F (rule: V >= TV; more vertices is fine, fewer is not)\n\nUnits: dataset frame (Hausdorff, Chamfer L1); Metro rel. Chamfer = mean of the two Metro means / input bbox diagonal. `renorm` = the whole MAT uniformly scaled + shifted to the input bbox (diagnostic, not the method). Rows marked with * were reconstructed without equal-area subdivision.\n\n")
+    f.write("| result | V | E | F | V >= target | raw Metro Chamfer rel (1e-3) | raw Hausdorff | renorm scale | renorm Metro Chamfer rel (1e-3) | renorm Hausdorff | renorm tangency % |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
     for r in rows:
-        ok = r["V"] <= S["TV"] and r["F"] <= S["TF"]
+        ok = r["V"] >= S["TV"]
         f.write("| %s%s | %d | %d | %d | %s | %.3f | %.2e | %.5f | %.3f | %.2e | %s |\n" % (r["label"], "*" if r["nosub"] else "", r["V"], r["E"], r["F"], "yes" if ok else "NO", r["raw"]["chamfer_rel"] * 1e3, r["raw"]["hausdorff"], r["renorm_scale"], r["chamfer_rel"] * 1e3, r["hausdorff"], "%.2f" % r["tangency"] if r["tangency"] is not None else "-"))
 runs = []
 for r in rows:
