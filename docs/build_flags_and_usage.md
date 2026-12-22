@@ -291,11 +291,11 @@ Functions called as in `mat_web_viewer/ref_metrics.py`: `original_row` (normalis
 | skeletonlearning__result | 1.484e-01 | 3.254e-02 | 4.096e-02 | 1.076e-02 | 78.5 | 5.67e-04 | 540850 |
 | vmas__result | 2.727e-02 | 2.243e-03 | 1.335e-03 | 3.505e-04 | 97.2 | 4.76e-05 | 535952 |
 | voxel_ma__result | 2.779e-01 | 8.291e-02 | 1.263e-01 | 3.316e-02 | 0.0 | 1.19e-02 | 470044 |
-| voxel_ma__result_alt_n96_t051 | no result | | | | | | |
+| voxel_ma__result_alt_n96_t051 | 3.097e-01 | 1.003e-01 | 1.584e-01 | 4.159e-02 | 0.0 | 8.24e-03 | 452420 |
 | powercrust__result (no subdivision) | 2.555e-01 | 7.100e-02 | 1.041e-01 | 2.733e-02 | 81.0 | 1.49e-03 | 484972 |
 | powercrust__result_native (no subdivision) | 6.118e-02 | 7.190e-03 | 9.851e-03 | 2.587e-03 | 24.9 | 3.13e-03 | 552156 |
 
 - **Power Crust raw results** (`result`, `result_native`) fail in `equal_area_refine` ("faces around edge disagree on its midpoint"): the raw power-shape MAT is non-manifold, and the project's check refuses it (not loosened). The two "(no subdivision)" rows are a variant I wrote (`eval_recon_metro_nosub.py`: same normalisation, same remesh call minus `--equal_area_samples`, same Metro and tangency); they are not comparable to the subdivided rows.
-- **Voxel Cores:** `voxel_ma__result` took about 45 min in the remesh step (large voxel spheres); the `alt_n96_t051` row is still running (over 47 min, limit 3 h), so it stays "no result" until it finishes.
+- **Voxel Cores:** the two runs took about 45 and 54 min in the remesh step (large voxel spheres). Both are the worst reconstructions of the in-budget methods (Metro Hausdorff 0.28 and 0.31).
 - Q-MDF is not included (no final result yet).
 - Single run per row; Metro sampling is random (last digits differ). Results look at the geometry of the reconstruction only; the visual look was not checked.
