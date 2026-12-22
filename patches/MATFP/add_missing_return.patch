@@ -1,0 +1,13 @@
+diff --git a/src/matfp/MedialSpheresProcessor.cpp b/src/matfp/MedialSpheresProcessor.cpp
+index d7330c9..d6655a2 100644
+--- a/src/matfp/MedialSpheresProcessor.cpp
++++ b/src/matfp/MedialSpheresProcessor.cpp
+@@ -962,6 +962,7 @@ bool add_or_delete_for_se(std::vector<MVertex>& all_medial_spheres,
+     logger().debug("[se_rec] deleted_spheres {}: {}", deleted_spheres.size(),
+                    deleted_spheres);
+   }
++  return true;  // build fix: the bool function had no return (UB, GCC -O3 falls through)
+ }
+ 
+ }  // namespace matfp
+\ No newline at end of file
