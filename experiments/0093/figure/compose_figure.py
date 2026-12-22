@@ -83,10 +83,13 @@ if any(r.get("flag") == "nosub" for _, _, r, _, _ in cells):
     foot_lines.append("$^\\dagger$ reconstructed without equal-area subdivision (the raw power-shape medial mesh is non-manifold).")
 if a.note:
     foot_lines.append(a.note)
-bar_h = 0.55 if a.err_max else 0.0
+bar_h = (0.55 if (left + nc * cell_w) >= 8 else 0.72) if a.err_max else 0.0
+fig_w = left + nc * cell_w
+import textwrap
+foot_lines = [w for t in foot_lines for w in textwrap.wrap(t, max(20, int(fig_w * 17)))]
 foot = 0.07 + 0.2 * len(foot_lines) + bar_h
 row_h = panel_h + cap_h
-fig_w, fig_h = left + nc * cell_w, top + nr * row_h + foot
+fig_h = top + nr * row_h + foot
 fig = plt.figure(figsize=(fig_w, fig_h))
 for (ri, ci, r, title, sub) in cells:
     x0 = (left + ci * cell_w) / fig_w
@@ -116,7 +119,7 @@ if a.err_max:  # colour bar under the grid: same colormap as the renders (errcma
     cax.imshow(errcmap.lut(np.linspace(0, 1, 512))[None], aspect="auto", extent=[0, a.err_max * 1e3, 0, 1])
     cax.set_yticks([])
     cax.tick_params(labelsize=7, length=2)
-    cax.set_xlabel("reconstruction error: distance of the reconstructed surface to the input shape / bbox diagonal  ($\\times10^{-3}$, clipped at %g)" % (a.err_max * 1e3), fontsize=7.5)
+    cax.set_xlabel(("reconstruction error: distance of the reconstructed surface to the input shape / bbox diagonal" + ("\n" if fig_w < 8 else "  ") + "($\\times10^{-3}$, clipped at %g)") % (a.err_max * 1e3), fontsize=7.5)
 png, pdf = a.out + ".png", a.out + ".pdf"
 fig.savefig(png, dpi=300)
 fig.savefig(pdf, dpi=300)
