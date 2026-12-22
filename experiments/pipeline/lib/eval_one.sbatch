@@ -22,7 +22,7 @@ for V in raw renorm; do
   SRC=$MA; [ $V = renorm ] && SRC=$O/${B}_renorm.ma
   rm -rf $O/$V
   if ! $PY -I $S/experiments/0093/evaluate/eval_recon_metro.py $UTILS "$IN" $SRC $O/$V $SC $T0 $T1 $T2 > $O/$V.log 2>&1; then
-    grep -q RefineError $O/$V.log || { echo "FAILED $V (not a RefineError), see $O/$V.log"; tail -n 20 $O/$V.log; exit 1; }
+    grep -q RefineError $O/$V.log $O/$V/original_mat/log.txt || { echo "FAILED $V (not a RefineError), see $O/$V.log"; tail -n 20 $O/$V.log; exit 1; }
     rm -rf $O/$V; $PY -I $S/experiments/0093/evaluate/eval_recon_metro_nosub.py $UTILS "$IN" $SRC $O/$V $SC $T0 $T1 $T2 > $O/${V}_nosub.log 2>&1 || { tail -n 20 $O/${V}_nosub.log; exit 1; }
     touch $O/$V.nosub.flag
   fi

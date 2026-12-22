@@ -8,10 +8,11 @@ NAMES = [("powercrust", "Power Crust"), ("voxel_ma", "Voxel Cores"), ("matfp", "
 order = {m: i for i, (m, _) in enumerate(NAMES)}; label = dict(NAMES)
 def ev(d):
     j = json.load(open(d + "/original_eval.json")); return j["reconstruction_vs_original_surface"], j.get("sphere_tangency", {})
-rows = []
+rows = []; missing_eval = []
 for d in sorted(glob.glob(f"{root}/eval/*/")):
     name = os.path.basename(d.rstrip("/")); m, b = name.split("__", 1)
-    if not (os.path.isfile(d + "renorm/original_eval.json") and os.path.isfile(d + "raw/original_eval.json")): raise SystemExit("missing evaluation in " + d)
+    if not (os.path.isfile(d + "renorm/original_eval.json") and os.path.isfile(d + "raw/original_eval.json")):
+        missing_eval.append(name); print("WARNING: no evaluation for", name, "(left out of the figures; see MISSING_EVAL.txt)"); continue
     rr, tr = ev(d + "renorm"); rw, tw = ev(d + "raw")
     ma = d + "renorm/original_mat/mat_dsframe.ma"; nv, ne, nf = (int(x) for x in open(ma).readline().split())
     sel = json.load(open(f"{root}/{m}/final/selection.json")); fin = json.load(open(f"{root}/{m}/final/{b}.json"))
@@ -21,6 +22,7 @@ for d in sorted(glob.glob(f"{root}/eval/*/")):
                      chamfer_rel=rr["metro_chamfer_rel"], chamfer_l1=rr["chamfer_l1"], hausdorff=rr["hausdorff"], tangency=tr.get("within_tol_pct"), normal_rms=rr.get("normal_rms_deg"),
                      raw=dict(chamfer_rel=rw["metro_chamfer_rel"], chamfer_l1=rw["chamfer_l1"], hausdorff=rw["hausdorff"], tangency=tw.get("within_tol_pct"), normal_rms=rw.get("normal_rms_deg")),
                      renorm_scale=json.load(open(d + "renorm.json"))["scale"], params=fin.get("params", "")))
+open(f"{root}/MISSING_EVAL.txt", "w").write("\n".join(missing_eval) + ("\n" if missing_eval else ""))
 rows.sort(key=lambda r: (order[r["method"]], r["variant"]))
 os.makedirs(f"{root}/figure", exist_ok=True)
 with open(f"{root}/summary.csv", "w", newline="") as f:

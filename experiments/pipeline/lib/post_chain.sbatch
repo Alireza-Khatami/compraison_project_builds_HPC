@@ -12,5 +12,5 @@ ls $ROOT/*/final/result.ma $ROOT/*/final/result_qmat.ma 2>/dev/null | sort > $RO
 for m in $(ls -d $ROOT/*/ | xargs -n1 basename | grep -vE "^(logs|eval|figure)$"); do [ -f $ROOT/$m/final/result.ma ] || echo "$m: no valid result (all candidates failed, see logs)" >> $ROOT/MISSING.txt; done
 N=$(wc -l < $ROOT/eval_list.txt); cat $ROOT/eval_list.txt
 E=$(sbatch --parsable --export=ALL --array=1-$N -o $S/_build/logs/pl_eval_%A_%a.log $PIPE/lib/eval_one.sbatch)
-F=$(sbatch --parsable --export=ALL --dependency=afterok:$E -o $S/_build/logs/pl_figchain_%j.log $PIPE/lib/figure_chain.sbatch)
+F=$(sbatch --parsable --export=ALL --dependency=afterany:$E -o $S/_build/logs/pl_figchain_%j.log $PIPE/lib/figure_chain.sbatch)
 echo "eval array $E (1-$N), figure chain $F" | tee $ROOT/chain_jobs.txt

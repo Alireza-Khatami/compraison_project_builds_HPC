@@ -21,7 +21,7 @@ NC=$((NSURF<8?NSURF+1:8))
 export NOTE="Results are renormalised: the whole MAT is uniformly scaled + shifted to the input bbox (a diagnostic, not part of any method); Chamfer = Metro, relative to the input bbox diagonal. Error colour: distance to the input surface / bbox diagonal."
 C1=$(NAME=mat_medial KIND=medial NCOLS=$((NSURF<8?NSURF:8)) ERRMAX= sbatch --parsable --export=ALL --dependency=afterok:$D $F/compose_figure.sbatch)
 C2=$(NAME=mat_recon_errmap KIND=surface NCOLS=$NC sbatch --parsable --export=ALL --dependency=afterok:$D $F/compose_figure.sbatch)
-NP=$($PY -I -c "import json;print(len(json.load(open(/figure/pairs_medial.json))))")
+NP=$($PY -I -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" $ROOT/figure/pairs_medial.json)
 if [ "$NP" -gt 0 ]; then
   C3=$(PAIRSFILE=$ROOT/figure/pairs_medial.json NAME=mat_pairs_medial ERRMAX= sbatch --parsable --export=ALL --dependency=afterok:$D $F/compose_figure.sbatch)
   C4=$(PAIRSFILE=$ROOT/figure/pairs_recon.json NAME=mat_pairs_recon sbatch --parsable --export=ALL --dependency=afterok:$D $F/compose_figure.sbatch)
