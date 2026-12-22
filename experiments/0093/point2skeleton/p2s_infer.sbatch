@@ -12,7 +12,7 @@ use_cuda; activate cmp_point2skeleton
 NS=${NS:-351}
 G=$S/experiments/0093
 B=/groups/czhang/axk230084/NQMAT/experiments/mat_methods_0093_20261221/point2skeleton
-T=$B/train_n$NS; R=$B/infer_n${NS}_${SLURM_JOB_ID}
+T=${TRAIN_DIR:-$B/train_n$NS}; R=$B/infer_n${NS}_${SLURM_JOB_ID}
 IN="/groups/xguo/axk230084/data/abc_full_10k/ABC_input(use scaled_sf.obj)/01_00040093_6f8f50d16c8a4ef7abda5aea_trimesh_000/01_00040093_6f8f50d16c8a4ef7abda5aea_trimesh_000_scaled_sf.obj"
 PYC=$CONDA_ROOT/envs/cmp_coverage_axis/bin/python
 need test -f $T/weights/weights-skelpoint.pth; need test -f $T/weights/weights-gae.pth
