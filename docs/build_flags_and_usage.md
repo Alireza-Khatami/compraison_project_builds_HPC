@@ -167,7 +167,7 @@ Checks (bear.off): 50 spheres / 112 edges / 74 faces in 92 iterations (default a
 
 Target: a medial mesh with at most 351 vertices and 738 faces (our final simplification: 351 vertices, 736/738 faces); fewer is fine, more is bad. Input: `.../ABC_input(use scaled_sf.obj)/01_00040093_6f8f50d16c8a4ef7abda5aea_trimesh_000/..._scaled_sf.obj` (298 v / 592 f), the mesh the NGF run used. Only run parameters were tuned, no method source was changed. Outputs: `/groups/czhang/axk230084/NQMAT/experiments/mat_methods_0093_20261221/<method>/result*.ma` (+ `result.json`); scripts: `experiments/0093/<method>/` in the HPC repo (group A pushed as `5176999`); evaluator: `experiments/0093/evaluate/` (not yet run).
 
-Status: groups A, B, C done except Q-MDF (its final run is still training, see below).
+Status: groups A, B, C all done. Q-MDF's final run (checkpoint_900000) finished on 22 Dec, see the Q-MDF final run section.
 
 ## Group A results (vertices / edges / faces)
 | Method | Result file | Counts | In budget |
@@ -219,12 +219,12 @@ Agent reported all centres inside the mesh in every file it checked; nothing was
 | Coverage Axis++ | `dilation=0.005`, `max_iter=351` | 351 / 623 | within |
 | Point2Skeleton | pretrained weights, `--skelpoint_num 100` | 100 / 203 | within (fewer is fine) |
 | Neural Skeleton | `delta=0.2` | 343 / 1818 | vertices within, faces over |
-| Q-MDF | native 528,457 / 1,056,914 (checkpoint 100k); Q-MAT variant 351 / 663 | final run pending (training finishes about 04:00 on 22 Dec) | native far over |
+| Q-MDF | native 598,708 / 1,197,412 (final checkpoint_900000); Q-MAT variant 351 / 665 | no count control; `run_train.py` 910k iterations, `DCUDF/evaluate.py` resolution 256, `max_batch` 20000 | native far over |
 
 - **Coverage Axis++:** `mesh_to_ma.py` crashes on this CAD mesh (`LinAlgError`, singular matrix from degenerate tetrahedra), so the initial medial axis and the 815 candidate points came from the official Q-MAT (`qmat_cli`). The script hardcodes `max_iter=100`; set to 351 in a copy, upstream untouched. `dilation` 0.005 and 0.002 both hit the cap at 99.87% coverage; 0.01 reaches 100% coverage with 120 points (120 / 158).
 - **Point2Skeleton:** the pretrained weights are fixed at 100 skeletal points; `--skelpoint_num` 351, 350 and 200 fail at `load_state_dict` (size mismatch). 351 would need retraining with `train.py` (not done). Input: 2000-point surface sample, normalised like its data, mapped back to the input frame.
 - **Neural Skeleton:** `delta` is the only size control: 0.03, 0.05, 0.07, 0.1, 0.15, 0.2 gave 1352, 692, 505, 478, 419, 343 vertices; 0.3 and 0.4 collapse to 9 and 8. It always outputs the whole alpha-complex triangle set, so faces exceed 738 even on budget. No radii: one per vertex was added as its distance to the input surface. Env fixes (in `changes/SkeletonLearning`): `gudhi==3.9.0` (newer removed `gudhi.alpha_complex`), `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`.
-- **Q-MDF:** no count control; the native output is a dense surface mesh with no radii (distance to the surface used). `result_qmat351.ma` = that mesh simplified with `qmat_cli --target 351` (variant, not Q-MDF). Jobs: train 4342825, eval 4342870, convert + Q-MAT 4342941; the preempt queue may requeue training (resumes from checkpoint). Jax avoids the Blackwell nodes (`CUDA_ERROR_INVALID_IMAGE`). Final `qmdf/result.ma`, `result.json`, `result_qmat351.ma` appear only when the full run completes.
+- **Q-MDF:** no count control; the native output is a dense surface mesh with no radii (distance to the surface used). `result_qmat351.ma` = that mesh simplified with `qmat_cli --target 351` (variant, not Q-MDF). Jobs: train 4342825, eval 4342870, convert + Q-MAT 4342941; the preempt queue may requeue training (resumes from checkpoint). Jax avoids the Blackwell nodes (`CUDA_ERROR_INVALID_IMAGE`). Final `qmdf/result.ma`, `result.json` and `result_qmat351.ma` exist now (see the Q-MDF final run section).
 - No centres outside the mesh and no NaNs reported by the agent for groups A and C.
 
 ## Evaluator results (`experiments/0093/evaluate/eval_results.py`, job 4343086; table at `.../mat_methods_0093_20261221/eval_234358.md`)
@@ -268,7 +268,7 @@ All 16 files load, are finite, have valid indices and positive radii. Reading th
 | MATTopo | `nb_spheres=10` (floor) | 398 / 561 | vertices over |
 | MATStruct | `-p 10` | 923 / 1619 | over |
 | Power Crust | `-m 100`, own `simplify -n 400 -r 0.5` | 336 / 4348 | vertices yes, faces far over |
-| Q-MDF | final run still training | native 528k vertices | pending |
+| Q-MDF | final checkpoint_900000, no count control | native 598,708 vertices / 1,197,412 faces | far over; Q-MAT variant 351 / 665 within budget |
 Variants (Q-MAT `--target 351` applied to the method's output, not the method): MATTopo 351 / 460, MATStruct 351 / 464, Power Crust 351 / 915 (faces still over).
 
 ## Reconstruction and Metro (2026-12-22)
@@ -288,6 +288,8 @@ Functions called as in `mat_web_viewer/ref_metrics.py`: `original_row` (normalis
 | powercrust__result_qmat351 | 6.810e-02 | 1.124e-02 | 1.279e-02 | 3.358e-03 | 38.5 | 2.32e-03 | 554032 |
 | qmat__result | 1.147e-01 | 2.999e-02 | 4.852e-02 | 1.274e-02 | 0.0 | 2.03e-02 | 586180 |
 | qmat__result_hires | 4.397e-02 | 2.651e-03 | 1.961e-03 | 5.150e-04 | 99.8 | 3.54e-04 | 539056 |
+| qmdf__result (native, 598,708 V, over budget) | 1.168e-02 | 1.686e-03 | 1.765e-03 | 4.635e-04 | 100.0 | 7.72e-09 | 533852 |
+| qmdf__result_qmat351 (variant, not the method) | 8.116e-02 | 8.318e-03 | 7.189e-03 | 1.888e-03 | 99.9 | 1.55e-05 | 546232 |
 | skeletonlearning__result | 1.484e-01 | 3.254e-02 | 4.096e-02 | 1.076e-02 | 78.5 | 5.67e-04 | 540850 |
 | vmas__result | 2.727e-02 | 2.243e-03 | 1.335e-03 | 3.505e-04 | 97.2 | 4.76e-05 | 535952 |
 | voxel_ma__result | 2.779e-01 | 8.291e-02 | 1.263e-01 | 3.316e-02 | 0.0 | 1.19e-02 | 470044 |
@@ -297,5 +299,20 @@ Functions called as in `mat_web_viewer/ref_metrics.py`: `original_row` (normalis
 
 - **Power Crust raw results** (`result`, `result_native`) fail in `equal_area_refine` ("faces around edge disagree on its midpoint"): the raw power-shape MAT is non-manifold, and the project's check refuses it (not loosened). The two "(no subdivision)" rows are a variant I wrote (`eval_recon_metro_nosub.py`: same normalisation, same remesh call minus `--equal_area_samples`, same Metro and tangency); they are not comparable to the subdivided rows.
 - **Voxel Cores:** the two runs took about 45 and 54 min in the remesh step (large voxel spheres). Both are the worst reconstructions of the in-budget methods (Metro Hausdorff 0.28 and 0.31).
-- Q-MDF is not included (no final result yet).
+
+## Q-MDF final run (checkpoint_900000, 2026-12-22)
+
+| result | V / E / F | within budget | evaluator: inside / tangent err median, p95 (see the evaluator tables) | Metro HD | rel. chamfer | tangent within 0.002 |
+|---|---|---|---|---|---|---|
+| `qmdf/result.ma` (native) | 598,708 / 1,796,118 / 1,197,412 | no, far over | all finite, centres inside 1.000; 7.09e-06 / 8.87e-05 | 1.168e-02 | 4.635e-04 | 100.0% |
+| `qmdf/result_qmat351.ma` (variant) | 351 / 1011 / 665 | yes | all finite, centres inside 1.000; 1.76e-05 / 1.00e-04 | 8.116e-02 | 1.888e-03 | 99.9% |
+
+- **Training:** `run_train.py -d m0093 -n m0093`, defaults, 910,000 iterations, 6h13m on a V100 (job 4342825). Extraction: `DCUDF/evaluate.py` with `confs/normal.conf` (resolution 256) on the final checkpoint.
+- **The native result is a surface mesh with no radii:** radius is the distance to the input surface, added by `qmdf_to_ma.py`, so its tangency numbers are about 100% by construction. Its reconstruction is near the original (HD 0.0117, the second best after MATFP) only because 598k spheres describe the surface densely; it is not a compact medial representation.
+- **Reconstruction pipeline accepted the 598k-vertex mesh** and finished in about 6.5 min (job 4343990 task 1), with no refusal.
+- **`max_batch` was lowered from 100000 to 20000** in the conf copy (`qmdf/work/normal_m0093.conf`). The first evaluation (job 4342870) ran out of GPU memory on a 16 GB P100 (`RESOURCE_EXHAUSTED` in `mesh_extraction_iter.py:587`). The conf comment names `max_batch` as the memory setting, and the chunks are independent, so this changes memory and speed, not the result. I did not change any Q-MDF source.
+- **A stale result was caught.** That first eval script ended in `ls`, so Slurm reported COMPLETED and the finish job converted the old checkpoint-100k mesh (md5 identical to `qmdf/test_ckpt100000/result.ma`). I moved those files to `qmdf/stale_ckpt100k_duplicate/` and fixed the script (fails on an `evaluate.py` error, moves old meshes aside). The final files come from eval 4343871 and finish 4343872. HPC commit `3bc94c2`.
+- **Not looked at visually.** Viewer: runs `qmdf__result` and `qmdf__result_qmat351` (download script now also scans `recon_metro_3`).
+- **Q-MAT variant caveat:** 351 / 1011 / 665 has one more vertex-edge-face set than the checkpoint-100k variant (351 / 1010 / 663), as expected from a different input mesh.
+
 - Single run per row; Metro sampling is random (last digits differ). Results look at the geometry of the reconstruction only; the visual look was not checked.
