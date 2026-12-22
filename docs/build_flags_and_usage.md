@@ -347,6 +347,7 @@ HPC: `/groups/czhang/axk230084/source/experiments/0093/figure/` (HPC repo). Copy
 - `figure_v1/mat_methods_0093_v2.png|pdf`: 14 medial meshes, orthographic camera (v1 had clipped bottom captions, kept).
 - `figure_persp1/mat_medial_0093.png|pdf`, `mat_recon_0093_v2.png|pdf`: medial meshes and reconstructions (no wireframe, input shape first), low-perspective camera (fov 14 degrees, same viewing angle). `mat_recon_0093.png` is the first version with the input shape smooth shaded.
 - `figure_pairs2/mat_pairs_0093.png|pdf`: unsimplified (left column) vs simplified (right column).
+- `figure_pairs_recon1/mat_pairs_recon_0093.png|pdf`: the same six rows as reconstructions (`output_surface.obj`, no wireframe), same orthographic camera as the medial pairs figure so the rows line up. Captions: V, F of the medial mesh and Chamfer of the reconstruction vs the input (footer note says so). Made with `submit_pairs_recon.sh` (`make_pairs.py --surfaces`, `compose_figure.py --note`). Reading: the simplified rows deviate visibly at corners and edges for MATTopo, MATStruct and Q-MDF; Power Crust native and its Q-MAT 351 variant look alike.
 - Chamfer in all captions = Metro chamfer relative to the original bounding-box diagonal, x10^-3. The two Power Crust raw results carry a dagger: reconstructed without equal-area subdivision (non-manifold mesh).
 
 ## Why Voxel Cores and the simplified Power Crust are small
