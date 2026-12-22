@@ -247,6 +247,8 @@ int main(int argc, char **argv)
 					std::lock_guard<std::mutex> lock(p.mutex_);
 					sf.update_spheres(p);
 					p.iteration_count_++;
+					if (std::getenv("VMAS_CLI_TRACE") && (p.iteration_count_ <= 30 || p.iteration_count_ % 500 == 0))
+						std::cerr << "[trace] it " << p.iteration_count_ << " spheres " << p.nb_spheres_ << " total_err " << p.total_error_ << " diff " << p.total_error_diff_ << " max_err " << p.max_error_ << std::endl;
 				}
 				if (p.slow_down_)
 					std::this_thread::sleep_for(std::chrono::microseconds(1000000 / p.update_rate_));
