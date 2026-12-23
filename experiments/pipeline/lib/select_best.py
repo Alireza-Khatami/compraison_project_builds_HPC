@@ -1,8 +1,9 @@
 """Pick the candidate of one method that fits the budget best and copy it to ROOT/<method>/final/result.ma (+ result.json, selection.json).
-usage: python select_best.py ROOT METHOD
+usage: python select_best.py ROOT METHOD [largest]  (largest: the method's most complete output with V >= TV, from adapters/<method>/prefer)
 Rule (shape.json budget_rule): a result meets the target when V >= TV (more vertices is fine, fewer is not); among those the smallest V (then smallest F) is chosen. None meets it -> the largest V and meets_target=false. over_budget=true means V > TV (a labelled Q-MAT variant at TV is then made by post.sbatch)."""
 import glob, json, os, shutil, sys
 root, method = sys.argv[1:3]
+prefer = sys.argv[3] if len(sys.argv) > 3 else "closest"
 S = json.load(open(os.path.join(root, "shape.json"))); tv, tf = S["TV"], S["TF"]
 rows = []
 for d in sorted(glob.glob(f"{root}/{method}/cand/*/")):
@@ -15,7 +16,7 @@ good = [r for r in rows if r["ok"]]
 assert good, ("no valid candidate for", method, rows)
 inb = [r for r in good if r["V"] >= tv]
 if inb:
-    best = min(inb, key=lambda r: (r["V"], r["F"]))
+    best = max(inb, key=lambda r: (r["V"], r["F"])) if prefer == "largest" else min(inb, key=lambda r: (r["V"], r["F"]))
 else:
     best = max(good, key=lambda r: (r["V"], r["F"]))
 meets = bool(inb); over = best["V"] > tv

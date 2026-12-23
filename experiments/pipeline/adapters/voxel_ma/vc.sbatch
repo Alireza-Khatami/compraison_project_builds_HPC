@@ -10,7 +10,7 @@ E=$S/experiments/pipeline/adapters/voxel_ma
 activate cmp_coverage_axis
 PY=$CONDA_PREFIX/bin/python
 sj() { $PY -I -c "import json;print(json.load(open('$SHAPE_JSON'))['$1'])"; }
-NVOX=(${NVOX:-64 96 128}); N=${NVOX[$SLURM_ARRAY_TASK_ID]}; TTS=(${TTS:-0.47 0.49 0.51})
+NVOX=(${NVOX_LIST:-64 96 128}); N=${NVOX[$SLURM_ARRAY_TASK_ID]}; TTS=(${TTS:-0.47 0.49 0.51})
 IN=$(sj input_obj)
 O=$ROOT/voxel_ma/work/n$N; rm -rf $O; mkdir -p $O; cd $O
 $PY -I $E/voxelize_mrc.py "$IN" vol.mrc $N || exit 3

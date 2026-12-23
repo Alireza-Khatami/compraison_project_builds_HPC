@@ -10,7 +10,8 @@ source /groups/czhang/axk230084/source/_build/scripts/common.sh
 PYJ=/groups/xguo/axk230084/conda/envs/nqmat/bin/python
 set -ex
 M=$1; PIPE=$S/experiments/pipeline
-$PYJ -I $PIPE/lib/select_best.py $ROOT $M
+PREF=closest; [ -f $PIPE/adapters/$M/prefer ] && PREF=$(cat $PIPE/adapters/$M/prefer)
+$PYJ -I $PIPE/lib/select_best.py $ROOT $M $PREF
 OVER=$($PYJ -I -c "import json;print(int(json.load(open('$ROOT/$M/final/result.json'))['over_budget']))")
 TV=$($PYJ -I -c "import json;print(json.load(open('$SHAPE_JSON'))['TV'])")
 [ "$OVER" = "1" ] || { echo "within budget: no Q-MAT variant"; exit 0; }
