@@ -49,19 +49,47 @@ def read_obj_mesh(p):
 
 
 def read_ma(p):
+    """V, F and the naked edges (edges that are on no face; drawn as cylinders)."""
     with open(p) as f:
         nv, ne, nf = (int(x) for x in f.readline().split())
-        v, fc = [], []
+        v, fc, ed = [], [], []
         for l in f:
             c = l[0]
             if c == "v":
                 v.append(l.split()[1:4])
+            elif c == "e":
+                ed.append(l.split()[1:3])
             elif c == "f":
                 fc.append(l.split()[1:4])
     V = np.array(v, dtype=np.float64)
     F = np.array(fc, dtype=np.int64)
-    assert len(V) == nv and len(F) == nf, (p, len(V), nv, len(F), nf)
-    return V, F
+    E = np.array(ed, dtype=np.int64).reshape(-1, 2)
+    assert len(V) == nv and len(F) == nf and len(E) == ne, (p, len(V), nv, len(F), nf, len(E), ne)
+    on_face = {tuple(sorted(e)) for f in F.reshape(-1, 3) for e in ((f[0], f[1]), (f[1], f[2]), (f[0], f[2]))}
+    naked = np.array([e for e in E if tuple(sorted(e)) not in on_face], dtype=np.int64).reshape(-1, 2)
+    return V, F, naked
+
+
+def cylinders(V, E, radius, n=8):
+    """One triangle mesh: an open cylinder of the given radius around every edge (a, b)."""
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    verts, tris = [], []
+    for k, (i, j) in enumerate(E):
+        A, B = V[i], V[j]
+        d = B - A
+        L = np.linalg.norm(d)
+        if L <= 0:
+            continue
+        d = d / L
+        t = np.array([1.0, 0, 0]) if abs(d[0]) < 0.9 else np.array([0, 1.0, 0])
+        u = np.cross(d, t); u /= np.linalg.norm(u); w = np.cross(d, u)
+        ring = radius * (np.outer(np.cos(ang), u) + np.outer(np.sin(ang), w))
+        base = len(verts)
+        verts += list(A + ring) + list(B + ring)
+        for m in range(n):
+            m2 = (m + 1) % n
+            tris += [[base + m, base + m2, base + n + m], [base + m2, base + n + m2, base + n + m]]
+    return np.array(verts, dtype=np.float64).reshape(-1, 3), np.array(tris, dtype=np.int64).reshape(-1, 3)
 
 
 gt = read_obj_vertices(a.gt)
@@ -108,7 +136,10 @@ def add_light(cam, name, local_xyz, energy, size):
 for r in runs:
     t0 = time.time()
     surf = r.get("kind") in ("surface", "input")
-    V, F = read_obj_mesh(r["mesh"]) if surf else read_ma(r["ma"])
+    if surf:
+        V, F = read_obj_mesh(r["mesh"]); naked = np.zeros((0, 2), dtype=np.int64)
+    else:
+        V, F, naked = read_ma(r["ma"])
     bt.blenderInit(a.res, a.res, a.samples, 1.5, True)
     mesh = bt.readNumpyMesh(V, F, (0, 0, 0), (0, 0, 0), (1, 1, 1))
     rgba = (a.rgb[0], a.rgb[1], a.rgb[2], 1)
@@ -132,6 +163,10 @@ for r in runs:
         mesh.data.materials.append(mat)
     else:
         bt.setMat_edge(mesh, thick, bt.colorObj((0, 0, 0, 1), 0.5, 1.0, 1.0, 0.0, 0.0), rgba, 1.0, base_mesh_roughness=1.0)
+    if len(naked):  # edges on no face (e.g. an edge-only Voxel Cores result): a thin cylinder per edge, same colour as the faces
+        CV, CF = cylinders(V, naked, 1.5 * a.edge_rel * diag)
+        cyl = bt.readNumpyMesh(CV, CF, (0, 0, 0), (0, 0, 0), (1, 1, 1))
+        bt.setMat_edge(cyl, 0.0, bt.colorObj((0, 0, 0, 1), 0.5, 1.0, 1.0, 0.0, 0.0), rgba, 1.0, base_mesh_roughness=1.0)
     if surf and r.get("kind") != "input":  # the coarse CAD input keeps flat shading (sharp edges)
         mesh.data.polygons.foreach_set("use_smooth", [True] * len(mesh.data.polygons))
         mesh.data.update()
@@ -154,4 +189,4 @@ for r in runs:
     bt.setLight_ambient(color=(0.1, 0.1, 0.1, 1))
     out = os.path.join(a.out_dir, r["id"] + ".png")
     bt.renderImage(out, cam)
-    print("rendered %s V %d F %d wire %s in %.1fs -> %s" % (r["id"], len(V), len(F), thick > 0, time.time() - t0, out), flush=True)
+    print("rendered %s V %d F %d naked edges %d wire %s in %.1fs -> %s" % (r["id"], len(V), len(F), len(naked), thick > 0, time.time() - t0, out), flush=True)
