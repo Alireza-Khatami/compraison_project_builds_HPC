@@ -4,13 +4,13 @@
 #SBATCH -c 8
 #SBATCH --mem=48G
 #SBATCH -t 03:00:00
-# array task k (1-based) = line k of ROOT/eval_list.txt (tasks beyond the list exit). env: SHAPE_JSON ROOT.
+# array task k (1-based) = line k of ROOT/eval_list.txt (or of $EVAL_LIST) (tasks beyond the list exit). env: SHAPE_JSON ROOT.
 # Per result: (1) reconstruction + Metro of the raw result, (2) the same after renormalising the whole MAT to the input bbox (renorm_ma.py: uniform scale + shift; a diagnostic, not part of the method).
 # The project's equal-area refine refuses non-manifold MATs (RefineError): then the labelled no-subdivision reconstruction is used (nosub.flag); the same for a MAT with no faces.
 source /groups/czhang/axk230084/source/_build/scripts/common.sh
 PY=/groups/xguo/axk230084/conda/envs/nqmat/bin/python
 set -x
-MA=$(sed -n "${SLURM_ARRAY_TASK_ID}p" $ROOT/eval_list.txt); [ -n "$MA" ] || { echo "no task $SLURM_ARRAY_TASK_ID"; exit 0; }
+MA=$(sed -n "${SLURM_ARRAY_TASK_ID}p" ${EVAL_LIST:-$ROOT/eval_list.txt}); [ -n "$MA" ] || { echo "no task $SLURM_ARRAY_TASK_ID"; exit 0; }
 M=$(echo $MA | sed "s#$ROOT/##; s#/final/.*##"); B=$(basename $MA .ma); NAME=${M}__${B}
 O=$ROOT/eval/$NAME; mkdir -p $O
 UTILS=/groups/xguo/axk230084/src/Neural-QMAT/utils; PIPE=$S/experiments/pipeline
