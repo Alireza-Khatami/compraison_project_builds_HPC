@@ -80,7 +80,7 @@ left = 0.0 if not a.pairs else 0.35
 top = 0.0 if not a.pairs else 0.3
 foot_lines = []
 if any(r.get("flag") == "nosub" for _, _, r, _, _ in cells):
-    foot_lines.append("$^\\dagger$ reconstructed without equal-area subdivision (the raw power-shape medial mesh is non-manifold).")
+    foot_lines.append("$^\\dagger$ reconstructed without equal-area subdivision (the equal-area refine refuses the mesh: non-manifold or no faces).")
 if a.note:
     foot_lines.append(a.note)
 bar_h = (0.55 if (left + nc * cell_w) >= 8 else 0.72) if a.err_max else 0.0
