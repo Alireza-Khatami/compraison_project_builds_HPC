@@ -114,3 +114,17 @@ In `files/` (copies of the cluster files; also in the HPC repo):
 - `shapes.tsv`, `obj_to_off.py`, `base_*.sbatch`, `test_qmat_split.sbatch`, `test_structmat_split.sbatch`, `state_diff.py`, `state_polygons.sbatch`, `diag_structmat*.sbatch`, `fixed_random_device.c`: the tests and the determinism diagnosis.
 
 Reproduce: from `experiments/split_test/` on the cluster, `sbatch --export=ALL,WORK=<dir> --array=0-19 base_qmat.sbatch` (and `base_structmat.sbatch`) first (Q-MAT's test compares with its `run0`), then `--array=0-9 test_qmat_split.sbatch`, `--array=0-9 test_structmat_split.sbatch`, `--array=0-9 state_polygons.sbatch`.
+
+## 7. Summary of the outcome (2026-12-24)
+
+| | Q-MAT | Structural MAT |
+|---|---|---|
+| Split done without touching method source | yes (driver only) | yes (headless driver only) |
+| Original reproduces itself byte for byte | yes, 10/10 shapes | **no**, 0/10 shapes |
+| Stage 1 vs original | byte-identical, 10/10 | same medial mesh up to numbering and face order, 10/10 (byte comparison impossible) |
+| Stage 2 vs original | byte-identical, 10/10 | byte-identical to the combined run from the same state, 10/10 |
+| Stage 2 accepts a medial mesh from another method | yes, any `.ma` in the surface's frame | no: needs the defining surface samples and 2D Voronoi regions (section 5) |
+
+Open: how to give Structural MAT's stage 2 the correspondence data for our initial medial mesh; `structural_mat --help` does not list `--stage` / `--state`.
+
+Commits: HPC repo `4aac6fd` (`docs/SPLIT_STAGES.md`, `experiments/split_test/`, `patches/structural_mat/`, `_build/extra/qmat/qmat_split_cli.cpp`); laptop repo `eeb76e3`.
