@@ -17,3 +17,7 @@ Link flag also adds `-Wl,-rpath,$CG/lib` (env `cmp_cgal413`) so `libCGAL.so.13` 
 
 ## CLI driver (new file, no upstream source touched)
 The official Q-MAT is GUI-only. `_build/extra/qmat/qmat_cli.cpp` is a driver that makes the same calls in the same order as the GUI (load, importMA/computeMA, LoadInputNMM, k, initialize, LoadSlabMesh, CleanIsolatedVertices + Simplify + normals/cones, Export). It links the unmodified Mesh/PrimMesh/SlabMesh/ThreeDimensionalShape/Wm4/NonManifoldMesh sources and no GLWidget (a target appended to `_build/extra/qmat/CMakeLists.txt`). Binary: `non_github/qmat_build/qmat_cli`. GUI-to-flag table and tests: `docs/cli_drivers.md`.
+
+## Two-stage Q-MAT driver (2026-12-24)
+`_build/extra/qmat/qmat_split_cli.cpp` = `qmat_cli.cpp` plus `--generate-only` (stage 1: write `<mesh>.ma`, stop) and `--ma FILE` (stage 2: simplify this initial medial mesh, never compute). New CMake target `qmat_split_cli`
+(`_build/extra/qmat/CMakeLists.txt`), built into `non_github/qmat_build_split/` by `_build/scripts/build_qmat_split_cli.sbatch`; `qmat_build/qmat_cli` is unchanged. No Q-MAT source touched. Tests: `docs/SPLIT_STAGES.md`.
