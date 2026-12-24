@@ -24,6 +24,11 @@ for d in sorted(glob.glob(f"{root}/eval/*/")):
                      renorm_scale=json.load(open(d + "renorm.json"))["scale"], params=fin.get("params", "")))
 open(f"{root}/MISSING_EVAL.txt", "w").write("\n".join(missing_eval) + ("\n" if missing_eval else ""))
 rows.sort(key=lambda r: (order[r["method"]], r["variant"]))
+if os.path.isfile(f"{root}/ours/ours.json"):  # Ours: staged by stage_ours.py, appended as the last panel; already in the dataset frame, so raw == renorm (scale 1)
+    o = json.load(open(f"{root}/ours/ours.json")); j = json.load(open(f"{root}/ours/original_eval.json")); rr, tr = j["reconstruction_vs_original_surface"], j.get("sphere_tangency", {})
+    m = dict(chamfer_rel=rr["metro_chamfer_rel"], chamfer_l1=rr["chamfer_l1"], hausdorff=rr["hausdorff"], tangency=tr.get("within_tol_pct"), normal_rms=rr.get("normal_rms_deg"))
+    rows.append(dict(id="ours__nqmat", method="ours", label="Ours", variant=False, V=o["V"], E=o["E"], F=o["F"], ma=f"{root}/ours/mat_dsframe.ma", mesh=f"{root}/ours/output_surface.obj",
+                     nosub_raw=False, nosub=False, over_budget=False, renorm_scale=1.0, params=o["run"], raw=dict(m), **m))
 os.makedirs(f"{root}/figure", exist_ok=True)
 with open(f"{root}/summary.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["result", "V", "E", "F", "meets_target", "nosub_recon", "renorm_scale", "raw_hausdorff", "raw_chamfer_l1", "raw_metro_chamfer_rel", "raw_tangency_pct", "renorm_hausdorff", "renorm_chamfer_l1", "renorm_metro_chamfer_rel", "renorm_tangency_pct", "renorm_normal_rms_deg"])

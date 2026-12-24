@@ -18,7 +18,7 @@ sed "s#--gt \$R/original_ds.obj#--gt \${GT:-\$R/original_ds.obj}#" $F/err_figure
 X=$(sbatch --parsable --export=ALL --array=0-$((NSURF-1)) $OUT/err_figure.sbatch)
 D=$(sbatch --parsable --export=ALL --dependency=afterok:$X --array=0-$((NALL-1)) $OUT/render_figure.sbatch)
 NC=$((NSURF<8?NSURF+1:8))
-export NOTE="Results are renormalised: the whole MAT is uniformly scaled + shifted to the input bbox (a diagnostic, not part of any method); Chamfer = Metro, relative to the input bbox diagonal. Error colour: distance to the input surface / bbox diagonal."
+export NOTE="Results are renormalised (except Ours, which is already in the input frame): the whole MAT is uniformly scaled + shifted to the input bbox (a diagnostic, not part of any method); Chamfer = Metro, relative to the input bbox diagonal. Error colour: distance to the input surface / bbox diagonal."
 C1=$(NAME=mat_medial KIND=medial NCOLS=$((NSURF<8?NSURF:8)) ERRMAX= sbatch --parsable --export=ALL --dependency=afterok:$D $F/compose_figure.sbatch)
 C2=$(NAME=mat_recon_errmap KIND=surface NCOLS=$NC sbatch --parsable --export=ALL --dependency=afterok:$D $F/compose_figure.sbatch)
 NP=$($PY -I -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" $ROOT/figure/pairs_medial.json)
