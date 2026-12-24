@@ -1,0 +1,10 @@
+01_00040119	cad	/groups/xguo/axk230084/data/abc_full_10k/ABC_input(use scaled_sf.obj)/01_00040119_58d65e6866224c2ab66d376f_trimesh_006/01_00040119_58d65e6866224c2ab66d376f_trimesh_006_scaled_sf.obj	139	--cad
+01_00040177	cad	/groups/xguo/axk230084/data/abc_full_10k/ABC_input(use scaled_sf.obj)/01_00040177_2292acc4f9d94ad795cb9904_trimesh_000/01_00040177_2292acc4f9d94ad795cb9904_trimesh_000_scaled_sf.obj	221	--cad
+01_00040276	cad	/groups/xguo/axk230084/data/abc_full_10k/ABC_input(use scaled_sf.obj)/01_00040276_8d906ab70c3140a38f825d34_trimesh_011/01_00040276_8d906ab70c3140a38f825d34_trimesh_011_scaled_sf.obj	218	--cad
+01_00040950	cad	/groups/xguo/axk230084/data/abc_full_10k/ABC_input(use scaled_sf.obj)/01_00040950_1bba0d970ed74dec908a4916_trimesh_000/01_00040950_1bba0d970ed74dec908a4916_trimesh_000_scaled_sf.obj	374	--cad
+01_00042185	cad	/groups/xguo/axk230084/data/abc_full_10k/ABC_input(use scaled_sf.obj)/01_00042185_497c814a883c477e961efb28_trimesh_000/01_00042185_497c814a883c477e961efb28_trimesh_000_scaled_sf.obj	365	--cad
+bear	natural	/scratch/ganymede2/axk230084/nqmat/voronoi_prune/vrelax_20261216/bear/data/bear/bear_scaled_sf.obj	4000	--organic
+dolphin	natural	/scratch/ganymede2/axk230084/nqmat/voronoi_prune/vrelax_20261216/dolphin/data/dolphin/dolphin_scaled_sf.obj	4000	--organic
+teapot	natural	/scratch/ganymede2/axk230084/nqmat/voronoi_prune/vrelax_20261216/teapot/data/teapot/teapot_scaled_sf.obj	4000	--organic
+spider	natural	/scratch/ganymede2/axk230084/nqmat/voronoi_prune/vrelax_20261216/spider/data/spider/spider_scaled_sf.obj	4000	--organic
+hand	natural	/scratch/ganymede2/axk230084/nqmat/voronoi_prune/vrelax_20261216/hand/data/hand/hand_scaled_sf.obj	4000	--organic
