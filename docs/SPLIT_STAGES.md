@@ -146,12 +146,8 @@ Structural MAT stage 2 needs, for every medial vertex, its four defining surface
 ### 8.3 Decision 1 (answered): generate the missing data with a Python script
 The original code is not changed. A Python script produces the missing data (sites per medial vertex, samples, regions) for a foreign medial mesh and writes it as a Structural MAT state file, and the script becomes a stage of the pipeline. Open point to record: the script's data is not produced by Structural MAT's own generation, so the Structural MAT simplification result on a foreign mesh must be labelled as using externally built correspondence data in every table and figure.
 
-### 8.4 Decision 2 (not settled): which "Ours" goes in the comparison
-Two options were named:
-- the existing Ours panel, one per shape (the neural result, already staged in the 17 shapes), or
-- our simplification run on each generator's mesh (needs a new run, since Ours has only been run from the surface so far).
-
-The reply was cut off after the options ("does t"), so which one is meant is not recorded yet.
+### 8.4 Decision 2 (answered 2026-12-25): the existing Ours panel, one per shape
+The gallery uses the existing Ours panel (the neural result already staged in the 17 shapes), one per shape. Our simplification is not run on the generators' meshes. Each generator's panel is then its own mesh simplified by Q-MAT and by Structural MAT, shown next to the one Ours panel.
 
 ### 8.5 Open points
 - Which medial mesh of each generator to start from: the pipeline's selected result is the smallest candidate with at least the target vertices (often already near the target); the densest or default output would make the simplification comparison more meaningful.
