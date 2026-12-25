@@ -128,3 +128,33 @@ Reproduce: from `experiments/split_test/` on the cluster, `sbatch --export=ALL,W
 Open: how to give Structural MAT's stage 2 the correspondence data for our initial medial mesh; `structural_mat --help` does not list `--stage` / `--state`.
 
 Commits: HPC repo `4aac6fd` (`docs/SPLIT_STAGES.md`, `experiments/split_test/`, `patches/structural_mat/`, `_build/extra/qmat/qmat_split_cli.cpp`); laptop repo `eeb76e3`.
+
+## 8. Next step: simplification of the other methods' medial meshes (planned, not started)
+
+Request (2026-12-25): apply the Q-MAT and Structural MAT edge simplification to the medial mesh of every other method, with Ours' vertex and face count as the target, and compare them against Ours in a separate gallery for all 17 CAD shapes.
+
+### 8.1 What is to be built
+- **Inputs:** each comparison method's own medial mesh on the 17 CAD shapes (Power Crust, Voxel Cores, MATFP, MATTopo, Coverage Axis++, MATStruct and every other method that produced a result).
+- **Simplification:** Q-MAT stage 2 (`qmat_split_cli --ma FILE --target N`) and Structural MAT stage 2 (`structural_mat --stage simplify --state S`), target = Ours' V (F follows, it is not controlled).
+- **Output location:** a separate folder from the methods' own results.
+- **Evaluation:** reconstruction, rescaling to the input, Metro, as for the other methods (V below Ours' V is ranked out).
+- **Gallery:** Ours vs Q-MAT simplification vs Structural MAT simplification, per generator, for every shape, with V, F and Chamfer under each panel.
+
+### 8.2 Limit (from the split test)
+Structural MAT stage 2 needs, for every medial vertex, its four defining surface samples (`vertex_sites`), the surface samples, and the 2D Voronoi regions of the samples on the surface. A medial mesh from another method has none of that. Q-MAT stage 2 accepts any `.ma` in the surface's frame.
+
+### 8.3 Decision 1 (answered): generate the missing data with a Python script
+The original code is not changed. A Python script produces the missing data (sites per medial vertex, samples, regions) for a foreign medial mesh and writes it as a Structural MAT state file, and the script becomes a stage of the pipeline. Open point to record: the script's data is not produced by Structural MAT's own generation, so the Structural MAT simplification result on a foreign mesh must be labelled as using externally built correspondence data in every table and figure.
+
+### 8.4 Decision 2 (not settled): which "Ours" goes in the comparison
+Two options were named:
+- the existing Ours panel, one per shape (the neural result, already staged in the 17 shapes), or
+- our simplification run on each generator's mesh (needs a new run, since Ours has only been run from the surface so far).
+
+The reply was cut off after the options ("does t"), so which one is meant is not recorded yet.
+
+### 8.5 Open points
+- Which medial mesh of each generator to start from: the pipeline's selected result is the smallest candidate with at least the target vertices (often already near the target); the densest or default output would make the simplification comparison more meaningful.
+- Q-MAT is driven by a vertex target, so the face count lands wherever it lands.
+- Results without faces (Voxel Cores edge-only) can be simplified but reconstruct with the labelled no-subdivision fallback (†).
+- Size: about 17 shapes x 9 generators x 2 simplifiers, run as Slurm arrays.
