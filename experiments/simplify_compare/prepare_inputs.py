@@ -11,8 +11,11 @@ Qmat and structmat are the simplifiers (not inputs)."""
 import glob, json, os, shutil, sys
 root = sys.argv[1].rstrip("/")
 S = json.load(open(f"{root}/shape.json")); TV = int(S["TV"])
-SC = f"{root}/simplify_compare"; os.makedirs(SC, exist_ok=True)
-SKIP = {"qmat", "structmat", "ours", "eval", "figure", "figure_gallery", "figure_plain", "simplify_compare", "logs"}
+SC = f"{root}/{os.environ.get('SC_NAME', 'simplify_compare')}"; os.makedirs(SC, exist_ok=True)   # SC_NAME: another output folder (e.g. simplify_compare_best)
+BEST = {}   # env USE_BEST_INPUT=1: tunable generators start from best_input/best_input.json (lowest renormalised Chamfer, V_used > TV) instead of the densest candidate
+if os.environ.get("USE_BEST_INPUT") == "1":
+    BEST = {g: v["chosen"] for g, v in json.load(open(f"{root}/best_input/best_input.json"))["generators"].items() if v["chosen"]}
+SKIP = {"qmat", "structmat", "ours", "eval", "figure", "figure_gallery", "figure_plain", "simplify_compare", "logs", "best_input"} | {d for d in os.listdir(root) if d.startswith("simplify_compare") or d.startswith("figure")}
 def counts(ma):
     L = open(ma).read().split("\n"); nv, ne, nf = (int(x) for x in L[0].split()[:3])
     used = set()
@@ -23,7 +26,9 @@ gens = sorted(d for d in os.listdir(root) if d not in SKIP and os.path.isdir(f"{
 table, items = {}, []
 for g in gens:
     best = None
-    for c in sorted(glob.glob(f"{root}/{g}/cand/*/result.ma")):
+    cands = sorted(glob.glob(f"{root}/{g}/cand/*/result.ma"))
+    if g in BEST: cands = [BEST[g]["source"] + "/result.ma"]   # the chosen best-quality candidate (may live in best_input/ or in the old cand/)
+    for c in cands:
         d = os.path.dirname(c)
         try: ok = json.load(open(d + "/result.json")).get("ok") is True
         except (OSError, ValueError): ok = False
@@ -36,7 +41,7 @@ for g in gens:
     _, c, nv, ne, nf, vu = best
     out = f"{SC}/{g}--input/final"; os.makedirs(out, exist_ok=True)
     shutil.copy(c, out + "/result.ma")
-    j = json.load(open(os.path.dirname(c) + "/result.json")); j.update(source_candidate=os.path.dirname(c), selected_by="densest candidate (most vertices used by faces)")
+    j = json.load(open(os.path.dirname(c) + "/result.json")); j.update(source_candidate=os.path.dirname(c), selected_by=("best-input choice: lowest renormalised Metro Chamfer among candidates with V_used > TV" if g in BEST else "densest candidate (most vertices used by faces)"))
     json.dump(j, open(out + "/result.json", "w"), indent=1)
     st = "no_faces" if nf == 0 else ("no_reduction_needed" if vu <= TV else "ok")
     table[g] = dict(status=st, V=nv, E=ne, F=nf, V_used=vu, TV=TV, source=os.path.dirname(c))

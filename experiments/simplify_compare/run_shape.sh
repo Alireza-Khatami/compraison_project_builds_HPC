@@ -4,7 +4,7 @@
 # env STRUCTMAT_FLAG: --organic for natural shapes (default: the program's cad default).
 set -e; H=/groups/czhang/axk230084/source/experiments/simplify_compare; L=/groups/czhang/axk230084/source/_build/logs
 export ROOT=${1%/}; test -f $ROOT/shape.json || { echo "no shape.json in $ROOT"; exit 1; }
-mkdir -p $ROOT/simplify_compare
+mkdir -p $ROOT/${SC_NAME:-simplify_compare}   # env SC_NAME / USE_BEST_INPUT=1 pass through (sbatch --export=ALL)
 P=$(sbatch --parsable --export=ALL -o $L/sc_prep_%j.log $H/prepare_inputs.sbatch)
 G=$(sbatch --parsable --export=ALL --dependency=afterok:$P -o $L/sc_surf_%j.log $H/surface_state.sbatch)
 C=$(sbatch --parsable --export=ALL --dependency=afterok:$P:$G -o $L/sc_chain_%j.log $H/chain.sbatch)

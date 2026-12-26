@@ -66,13 +66,15 @@ P = (M[:, :3] - ctr) / ext; R = M[:, 3] / ext
 tree = cKDTree(samples)
 dmin, inear = tree.query(P)
 SHELLS = (1.15, 1.3, 1.6, 2.0)   # the shell grows until it holds 4 samples (a sphere with 2 contacts has few samples within 1.15 x)
-cands = [tree.query_ball_point(P, dmin * f + 1e-12) for f in SHELLS]
 sites = np.zeros((len(P), 4), dtype=np.int32); fallback = 0; shell_used = np.zeros(len(SHELLS) + 1, dtype=int)
+CH = 20000; c0 = -CH; cands = None   # the shells are queried in chunks of CH vertices (all vertices at once ran out of memory on 460k-vertex meshes); same result
 for i in range(len(P)):
-    k = next((k for k in range(len(SHELLS)) if len(cands[k][i]) >= 4), None)
+    if i >= c0 + CH:
+        c0 = i; cands = [tree.query_ball_point(P[c0:c0 + CH], dmin[c0:c0 + CH] * f + 1e-12) for f in SHELLS]
+    k = next((k for k in range(len(SHELLS)) if len(cands[k][i - c0]) >= 4), None)
     if k is None:
         fallback += 1; shell_used[-1] += 1; sites[i] = tree.query(P[i], k=4)[1]; continue
-    shell_used[k] += 1; s = np.array(cands[k][i])
+    shell_used[k] += 1; s = np.array(cands[k][i - c0])
     u = samples[s] - P[i]; dist = np.linalg.norm(u, axis=1); u /= dist[:, None]
     chosen = [int(np.argmin(dist))]
     for _ in range(3):

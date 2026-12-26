@@ -1,0 +1,28 @@
+#!/bin/bash
+#SBATCH -p cpu-preempt
+#SBATCH -J bi_eval
+#SBATCH -c 8
+#SBATCH --mem=48G
+#SBATCH -t 03:00:00
+# Same as pipeline/lib/eval_one.sbatch but only the renormalised variant (the ranking metric); raw is not needed to choose a starting mesh.
+# array task k (1-based) = line k of $EVAL_LIST. env: SHAPE_JSON ROOT (the pool) EVAL_LIST.
+source /groups/czhang/axk230084/source/_build/scripts/common.sh
+PY=/groups/xguo/axk230084/conda/envs/nqmat/bin/python
+set -x
+MA=$(sed -n "${SLURM_ARRAY_TASK_ID}p" $EVAL_LIST); [ -n "$MA" ] || { echo "no task $SLURM_ARRAY_TASK_ID"; exit 0; }
+M=$(echo $MA | sed "s#$ROOT/##; s#/final/.*##"); B=$(basename $MA .ma); NAME=${M}__${B}
+O=$ROOT/eval/$NAME; mkdir -p $O
+[ -s $O/renorm/original_eval.json ] && { echo "already evaluated: $NAME"; exit 0; }   # re-submitted chains skip finished evaluations
+UTILS=/groups/xguo/axk230084/src/Neural-QMAT/utils; PIPE=$S/experiments/pipeline
+export METRO_BIN=/groups/czhang/dal863969/JQEM/BaseMeshConstructor/build/metro
+IN=$($PY -I -c "import json;print(json.load(open('$SHAPE_JSON'))['input_obj'])")
+read SC T0 T1 T2 <<<$($PY -I -c "import json;f=json.load(open('$SHAPE_JSON'))['frame'];print(f['SC'],*f['TR'])")
+$PY -I $PIPE/lib/renorm_ma.py $MA "$IN" $O/${B}_renorm.ma $O/renorm.json
+V=renorm; SRC=$O/${B}_renorm.ma
+rm -rf $O/$V
+if ! $PY -I $S/experiments/0093/evaluate/eval_recon_metro.py $UTILS "$IN" $SRC $O/$V $SC $T0 $T1 $T2 > $O/$V.log 2>&1; then
+  grep -q RefineError $O/$V.log $O/$V/original_mat/log.txt || { echo "FAILED $V (not a RefineError), see $O/$V.log"; tail -n 20 $O/$V.log; exit 1; }
+  rm -rf $O/$V; $PY -I $S/experiments/0093/evaluate/eval_recon_metro_nosub.py $UTILS "$IN" $SRC $O/$V $SC $T0 $T1 $T2 > $O/${V}_nosub.log 2>&1 || { tail -n 20 $O/${V}_nosub.log; exit 1; }
+  touch $O/$V.nosub.flag
+fi
+ls $O/$V/original_eval.json
